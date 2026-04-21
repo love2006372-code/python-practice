@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>🐍 Python 每日練習</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background: #F5F0E8; min-height: 100vh; color: #2D2D2D;
+    }
+    .app { max-width: 460px; margin: 0 auto; min-height: 100vh; background: #F5F0E8; }
+
+    .screen { display: none; flex-direction: column; min-height: 100vh; padding: 24px 20px calc(36px + env(safe-area-inset-bottom, 0px)); }
+    .screen.active { display: flex; animation: screenIn .22s ease; }
+    @keyframes screenIn { from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:none;} }
+
+    .spacer { flex: 1; min-height: 16px; }
+    .back-btn { background:none;border:none;font-size:20px;cursor:pointer;color:#999;padding:2px 4px;align-self:flex-start;margin-bottom:8px; }
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    .btn-main {
+      background: linear-gradient(135deg, #6C8EBF 0%, #8B6BC8 100%);
+      color:#fff;border:none;border-radius:18px;padding:18px;font-size:17px;font-weight:700;
+      cursor:pointer;width:100%;box-shadow:0 4px 16px rgba(108,142,191,.35);
+      transition:transform .12s,box-shadow .12s,opacity .15s,background .25s;
+    }
+    .btn-main:hover:not(:disabled){box-shadow:0 6px 22px rgba(108,142,191,.5);}
+    .btn-main:active:not(:disabled){transform:scale(.97);}
+    .btn-main:disabled{opacity:.42;cursor:not-allowed;}
+    .btn-main.green{background:linear-gradient(135deg,#4CAF50,#2E7D32);box-shadow:0 4px 16px rgba(76,175,80,.35);}
+    .btn-sec {
+      background:#fff;color:#6C8EBF;border:2px solid #6C8EBF;border-radius:18px;padding:16px;
+      font-size:16px;font-weight:700;cursor:pointer;width:100%;margin-bottom:12px;transition:background .12s;
+    }
+    .btn-sec:hover{background:#EEF3FF;}
+
+    /* Welcome */
+    .welcome-hero{text-align:center;padding:32px 0 22px;}
+    .welcome-hero .logo{font-size:64px;display:block;}
+    .welcome-hero h1{font-size:24px;font-weight:900;margin:10px 0 6px;}
+    .welcome-hero p{font-size:14px;color:#888;line-height:1.6;}
+    .streak-card{background:linear-gradient(135deg,#667eea,#764ba2);border-radius:22px;padding:20px;color:#fff;text-align:center;margin:14px 0;box-shadow:0 6px 20px rgba(118,75,162,.3);}
+    .streak-card .sc-n{font-size:52px;font-weight:900;line-height:1;}
+    .streak-card .sc-lbl{font-size:13px;opacity:.85;margin-top:4px;}
+    .streak-card .sc-msg{font-size:14px;font-weight:700;margin-top:8px;}
+    .info-row{display:flex;gap:10px;margin:6px 0;}
+    .info-card{background:#fff;border-radius:16px;padding:14px;flex:1;box-shadow:0 2px 10px rgba(0,0,0,.06);display:flex;align-items:center;gap:10px;}
+    .info-card .ic{font-size:22px;}
+    .info-card h4{font-size:13px;font-weight:700;color:#333;}
+    .info-card p{font-size:11px;color:#999;margin-top:2px;}
+
+    /* Stage progress bar */
+    .stages-row{display:flex;gap:6px;margin:10px 0 4px;}
+    .stage-dot{flex:1;height:6px;border-radius:100px;background:#DDD;transition:background .3s;}
+    .stage-dot.done{background:linear-gradient(90deg,#6C8EBF,#8B6BC8);}
+    .stage-dot.current{background:#8B6BC8;opacity:.5;}
+
+    /* Count select */
+    .page-title{font-size:22px;font-weight:800;color:#1A1A1A;}
+    .page-sub{font-size:14px;color:#888;line-height:1.6;margin-top:6px;}
+    .count-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:20px 0;}
+    .count-card{background:#fff;border:2.5px solid transparent;border-radius:18px;padding:18px 10px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.06);transition:border-color .15s,transform .12s,box-shadow .15s;}
+    .count-card:hover{border-color:#6C8EBF;transform:translateY(-2px);box-shadow:0 6px 18px rgba(108,142,191,.2);}
+    .count-card.selected{border-color:#6C8EBF;background:#EFF3FF;}
+    .count-card.span2{grid-column:span 2;display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 20px;}
+    .count-card .em{font-size:32px;display:block;margin-bottom:4px;}
+    .count-card .cc-n{font-size:20px;font-weight:900;color:#1A1A1A;}
+    .count-card .cc-lbl{font-size:11px;color:#AAA;margin-top:2px;}
+    .count-card.span2 .em{margin:0;}
+
+    /* Question */
+    .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+    .q-num{font-size:13px;font-weight:600;color:#888;}
+    .stage-pill{background:#E1EEF7;color:#5585AB;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;}
+    .review-pill{background:#FFF3E0;color:#D4882A;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;margin-left:6px;}
+    .progress-track{background:#E5E0D8;border-radius:100px;height:7px;margin-bottom:22px;}
+    .progress-fill{background:linear-gradient(90deg,#6C8EBF,#8B6BC8);height:100%;border-radius:100px;transition:width .5s ease;width:0%;}
+    .type-badge{display:inline-block;background:#FFF3E0;color:#D4882A;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:10px;}
+    .q-card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 4px 18px rgba(0,0,0,.08);margin-bottom:18px;}
+    .q-text{font-size:16px;font-weight:600;color:#222;line-height:1.65;}
+    .q-hint{font-size:12px;color:#BBB;margin-top:8px;}
+    .code-block{background:#F3F4F6;border-left:4px solid #6C8EBF;border-radius:12px;padding:14px 16px;font-family:'Courier New',monospace;font-size:14px;color:#333;margin-top:14px;line-height:1.7;}
+    .code-block.green-border{border-left-color:#4CAF50;}
+    .py-kw{color:#8B6BC8;font-weight:700;}
+    .py-str{color:#2A9D5C;}
+    .py-cmt{color:#AAA;font-style:italic;}
+    .py-num{color:#D4882A;}
+
+    /* Options */
+    .options{display:flex;flex-direction:column;gap:10px;}
+    .opt{background:#fff;border:2px solid #EEE;border-radius:14px;padding:15px 16px;font-size:15px;color:#444;cursor:pointer;text-align:left;display:flex;align-items:center;gap:12px;transition:border-color .12s,background .12s;min-height:52px;}
+    .opt:hover:not(:disabled){border-color:#6C8EBF;background:#F5F8FF;}
+    .opt.selected{border-color:#6C8EBF;background:#EFF3FF;}
+    .opt.correct{border-color:#4CAF50!important;background:#F0FFF2!important;color:#2E6B31!important;animation:popCorrect .35s ease;}
+    .opt.wrong{border-color:#E06060!important;background:#FFF0F0!important;color:#8B2020!important;animation:shake .4s ease;}
+    .opt:disabled{cursor:default;}
+    .opt-letter{width:30px;height:30px;border-radius:9px;background:#EFF3FF;color:#6C8EBF;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s,color .15s;}
+    .opt.selected .opt-letter{background:#D6E4FF;}
+    .opt.correct .opt-letter{background:#D4F4DA!important;color:#2E7D32!important;}
+    .opt.wrong   .opt-letter{background:#FDDADA!important;color:#C62828!important;}
+
+    /* Fill input */
+    .fill-input{width:100%;border:2px solid #DDD;border-radius:14px;padding:16px 18px;font-size:16px;font-family:'Courier New',monospace;color:#333;outline:none;transition:border-color .15s,background .2s;background:#fff;display:block;}
+    .fill-input:focus{border-color:#6C8EBF;}
+    .fill-input::placeholder{color:#CCC;font-family:inherit;}
+    .fill-input.correct{border-color:#4CAF50;background:#F0FFF2;}
+    .fill-input.wrong{border-color:#E06060;background:#FFF0F0;animation:shake .4s ease;}
+    .fill-input:disabled{background:#F9F9F9;}
+    .val-hint{font-size:12px;color:#E06060;margin-top:8px;opacity:0;transition:opacity .2s;}
+    .val-hint.show{opacity:1;}
+
+    /* Feedback */
+    .feedback-wrap{background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.07);margin:16px 0;animation:slideUp .3s ease;}
+    .fb-result{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+    .fb-icon{font-size:40px;flex-shrink:0;}
+    .fb-title{font-size:18px;font-weight:800;}
+    .fb-title.ok{color:#2E7D32;} .fb-title.err{color:#B71C1C;}
+    .fb-sub{font-size:13px;color:#888;margin-top:3px;}
+    .explain-title{font-size:13px;font-weight:800;color:#6C8EBF;margin-bottom:8px;}
+    .explain-body{font-size:14px;color:#555;line-height:1.75;}
+    .explain-body strong{color:#333;}
+    .correct-box{background:#F0FFF2;border:1.5px solid #A5D6A7;border-radius:12px;padding:12px 14px;margin-bottom:14px;}
+    .correct-box .cb-lbl{font-size:12px;color:#66BB6A;font-weight:700;}
+    .correct-box .cb-val{font-size:15px;font-weight:600;color:#2E7D32;font-family:'Courier New',monospace;margin-top:4px;}
+
+    /* Completion */
+    .comp-hero{text-align:center;padding:36px 0 20px;}
+    .trophy-icon{font-size:80px;display:block;animation:bounceIn .65s ease;}
+    .comp-hero h2{font-size:24px;font-weight:900;margin:12px 0 6px;}
+    .comp-hero p{font-size:14px;color:#888;line-height:1.6;}
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;}
+    .stat{background:#fff;border-radius:16px;padding:14px 8px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+    .stat .sn{font-size:30px;font-weight:900;} .stat .sl{font-size:11px;color:#AAA;margin-top:2px;}
+    .cheer-card{background:linear-gradient(135deg,#84fab0,#8fd3f4);border-radius:20px;padding:18px;text-align:center;margin-bottom:12px;}
+    .cheer-card p{font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.1);line-height:1.5;white-space:pre-line;}
+    .stage-unlock{background:linear-gradient(135deg,#f7971e,#ffd200);border-radius:18px;padding:16px;text-align:center;margin-bottom:12px;}
+    .stage-unlock p{font-size:15px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.15);}
+    .today-summary{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+    .today-summary h4{font-size:13px;font-weight:800;color:#6C8EBF;margin-bottom:8px;}
+    .today-summary li{font-size:13px;color:#555;line-height:1.9;list-style:none;}
+
+    /* Reset link */
+    .reset-link{background:none;border:none;color:#CCC;font-size:12px;cursor:pointer;margin-top:10px;text-decoration:underline;}
+    .reset-link:hover{color:#AAA;}
+
+    /* Particles */
+    .particle{position:fixed;font-size:20px;pointer-events:none;z-index:9999;animation:floatUp .85s ease forwards;}
+    @keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-110px) scale(.2);opacity:0;}}
+
+    /* Keyframes */
+    @keyframes shake{0%,100%{transform:translateX(0);}15%{transform:translateX(-7px);}30%{transform:translateX(7px);}45%{transform:translateX(-5px);}60%{transform:translateX(5px);}75%{transform:translateX(-3px);}90%{transform:translateX(3px);}}
+    @keyframes popCorrect{0%{transform:scale(1);}35%{transform:scale(1.04);}65%{transform:scale(.98);}100%{transform:scale(1);}}
+    @keyframes slideUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes bounceIn{0%{opacity:0;transform:scale(.6);}55%{transform:scale(1.09);}75%{transform:scale(.97);}100%{opacity:1;transform:scale(1);}}
+
+    /* ── Mobile / iPhone optimizations ── */
+    @media (max-width: 430px) {
+      .screen { padding: 16px 14px calc(28px + env(safe-area-inset-bottom, 0px)); }
+      .app { max-width: 100%; }
+
+      /* Welcome */
+      .welcome-hero { padding: 16px 0 12px; }
+      .welcome-hero .logo { font-size: 52px; }
+      .welcome-hero h1 { font-size: 21px; }
+      .streak-card { padding: 16px; border-radius: 18px; }
+      .streak-card .sc-n { font-size: 44px; }
+      .info-card h4 { font-size: 14px; }
+      .info-card p { font-size: 12px; }
+
+      /* Count select */
+      .page-title { font-size: 20px; }
+      .count-card { padding: 18px 8px; border-radius: 16px; }
+      .count-card .cc-n { font-size: 20px; }
+      .count-card .em { font-size: 28px; }
+
+      /* Question card */
+      .q-card { padding: 16px 14px; border-radius: 16px; }
+      .q-text { font-size: 16px; line-height: 1.75; }
+      .q-hint { font-size: 13px; }
+
+      /* Options — large tap targets */
+      .opt { padding: 16px 14px; font-size: 15px; min-height: 56px; border-radius: 16px; }
+      .opt-letter { width: 32px; height: 32px; font-size: 14px; border-radius: 8px; }
+
+      /* Fill input — 16px+ prevents iOS zoom */
+      .fill-input { font-size: 16px; padding: 15px 16px; }
+
+      /* Feedback */
+      .feedback-wrap { padding: 16px 14px; border-radius: 16px; }
+      .fb-title { font-size: 17px; }
+      .fb-sub { font-size: 13px; }
+      .explain-body { font-size: 14px; line-height: 1.8; }
+      .explain-title { font-size: 13px; }
+
+      /* Code blocks — scrollable on narrow screens */
+      .code-block { font-size: 13px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+      /* Buttons */
+      .btn-main { font-size: 17px; min-height: 56px; padding: 18px; border-radius: 16px; }
+      .btn-sec  { font-size: 16px; min-height: 52px; padding: 16px; border-radius: 16px; }
+      .back-btn { font-size: 22px; padding: 6px 8px; }
+
+      /* Completion */
+      .stats-row { gap: 8px; }
+      .stat .sn { font-size: 26px; }
+      .comp-hero h2 { font-size: 22px; }
+      .trophy-icon { font-size: 68px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- S1: WELCOME -->
+  <div id="s-welcome" class="screen active">
+    <div class="welcome-hero">
+      <span class="logo">🐍</span>
+      <h1>Python 每日練習</h1>
+      <p>每天 5 分鐘，輕鬆學 Python<br>不枯燥・不燒腦・超好玩！</p>
+    </div>
+    <div class="streak-card">
+      <div class="sc-n" id="w-streak">1</div>
+      <div class="sc-lbl">連續練習天數 🔥</div>
+      <div class="sc-msg" id="w-streak-msg">第一天！太勇敢了！</div>
+    </div>
+    <div class="stages-row" id="w-stages"></div>
+    <div class="info-row">
+      <div class="info-card">
+        <span class="ic">📍</span>
+        <div><h4 id="w-stage-name">階段 1 — print・註解</h4><p id="w-stage-left">尚未開始</p></div>
+      </div>
+    </div>
+    <div class="info-row">
+      <div class="info-card" style="flex:1">
+        <span class="ic">📚</span>
+        <div><h4 id="w-seen">累計練習 0 題</h4><p id="w-wrong">錯題待重練：0</p></div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-main" id="w-quick-btn" onclick="startDirect()">⚡ 快速開始（5 題）</button>
+    <button class="btn-sec" onclick="go('s-count')" style="margin-top:10px;margin-bottom:0">更改題數 →</button>
+    <button class="reset-link" onclick="confirmReset()">重設所有進度</button>
+  </div>
+
+  <!-- S2: COUNT SELECT -->
+  <div id="s-count" class="screen">
+    <button class="back-btn" onclick="go('s-welcome')">←</button>
+    <div style="margin-top:6px">
+      <div class="page-title">今天想練幾題？</div>
+      <div class="page-sub">選你現在的狀態，每天都有算！<br>不要給自己太大壓力 😊</div>
+    </div>
+    <div class="count-grid" id="count-grid">
+      <div class="count-card"          onclick="pickCount(1,this)"><span class="em">😴</span><div class="cc-n">1 題</div><div class="cc-lbl">超輕鬆</div></div>
+      <div class="count-card selected" onclick="pickCount(5,this)"><span class="em">🙂</span><div class="cc-n">5 題</div><div class="cc-lbl">剛剛好</div></div>
+      <div class="count-card"          onclick="pickCount(10,this)"><span class="em">💪</span><div class="cc-n">10 題</div><div class="cc-lbl">開始進步</div></div>
+      <div class="count-card"          onclick="pickCount(15,this)"><span class="em">🔥</span><div class="cc-n">15 題</div><div class="cc-lbl">認真模式</div></div>
+      <div class="count-card"          onclick="pickCount(20,this)"><span class="em">🚀</span><div class="cc-n">20 題</div><div class="cc-lbl">進階訓練</div></div>
+      <div class="count-card"          onclick="pickCount(25,this)"><span class="em">🧠</span><div class="cc-n">25 題</div><div class="cc-lbl">高強度</div></div>
+      <div class="count-card span2"    onclick="pickCount(30,this)"><span class="em">👑</span><div><div class="cc-n">30 題</div><div class="cc-lbl">極限挑戰</div></div></div>
+    </div>
+    <button class="btn-main" id="start-btn" onclick="startSession()">開始 5 題練習 →</button>
+  </div>
+
+  <!-- S3: QUESTION -->
+  <div id="s-question" class="screen">
+    <div class="q-header">
+      <span class="q-num" id="q-num">第 1 題</span>
+      <div><span class="stage-pill" id="q-stage">📍 階段 1</span><span class="review-pill hidden" id="q-review">🔁 復習</span></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="q-bar"></div></div>
+    <span class="type-badge" id="q-badge">📋 單選題</span>
+    <div class="q-card">
+      <div class="q-text" id="q-text"></div>
+      <div class="q-hint hidden" id="q-hint"></div>
+      <div class="code-block hidden" id="q-codebox"></div>
+    </div>
+    <div id="q-answer"></div>
+    <div class="val-hint" id="val-hint">請先選擇一個答案 😊</div>
+    <div class="feedback-wrap hidden" id="feedback">
+      <div class="fb-result">
+        <span class="fb-icon" id="fb-icon"></span>
+        <div><div class="fb-title" id="fb-title"></div><div class="fb-sub" id="fb-sub"></div></div>
+      </div>
+      <div class="correct-box hidden" id="fb-correct-box">
+        <div class="cb-lbl">✅ 正確答案是</div>
+        <div class="cb-val" id="fb-correct-val"></div>
+      </div>
+      <div class="explain-title">💡 白話解釋</div>
+      <div class="explain-body" id="fb-explain"></div>
+      <div class="code-block green-border hidden" id="fb-code" style="margin-top:12px"></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-main" id="q-btn" onclick="handleBtn()">確認答案</button>
+  </div>
+
+  <!-- S4: COMPLETION -->
+  <div id="s-completion" class="screen">
+    <div class="comp-hero">
+      <span class="trophy-icon">🏆</span>
+      <h2>今天完成了！</h2>
+      <p id="comp-day"></p>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="sn" id="stat-total">0</div><div class="sl">今日練習</div></div>
+      <div class="stat"><div class="sn" id="stat-ok" style="color:#2E7D32">0</div><div class="sl">✅ 答對</div></div>
+      <div class="stat"><div class="sn" id="stat-ng" style="color:#C62828">0</div><div class="sl">🔁 錯誤</div></div>
+    </div>
+    <div class="stage-unlock hidden" id="stage-unlock"></div>
+    <div class="cheer-card"><p id="cheer-msg"></p></div>
+    <div class="today-summary">
+      <h4>📚 今天學了什麼</h4>
+      <ul id="summary-list"></ul>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-sec" onclick="go('s-welcome')">回首頁</button>
+    <button class="btn-main" onclick="go('s-welcome')">明天見！👋</button>
+  </div>
+
+</div>
+<script>
+/* ════════════════════════════════════════
+   STAGE INFO
+════════════════════════════════════════ */
+const STAGES = [
+  { id:1, name:'階段 1', topic:'print・註解',    icon:'🖨️', pill:'📍 階段 1・print' },
+  { id:2, name:'階段 2', topic:'變數・字串・數字', icon:'📦', pill:'📍 階段 2・變數' },
+  { id:3, name:'階段 3', topic:'input 使用者輸入', icon:'⌨️', pill:'📍 階段 3・input' },
+  { id:4, name:'階段 4', topic:'if 條件判斷',     icon:'🔀', pill:'📍 階段 4・if' },
+  { id:5, name:'階段 5', topic:'for 迴圈',        icon:'🔄', pill:'📍 階段 5・for' },
+];
+
+/* ════════════════════════════════════════
+   QUESTION BANK  (60 questions, 12 per stage)
+════════════════════════════════════════ */
+const QB = [
+
+/* ── Stage 1: print / 註解 ── */
+{ id:101, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'在 Python 裡，哪個指令可以讓程式「顯示文字」？',
+  ht:'💡 這是 Python 最基本的指令',
+  op:['show("你好")','print("你好")','write("你好")','display("你好")'], cr:1,
+  ex:'<strong>print()</strong> 就像叫程式「開口說話」。把文字放進括號，程式就會印在螢幕上。',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"你好，世界！"</span>)<br><span class="py-cmt"># → 輸出：你好，世界！</span>' },
+
+{ id:102, sg:1, tp:'fill', bg:'✏️ 填空題',
+  tx:'括號裡應該填什麼，才能讓程式顯示「我愛 Python」？',
+  tm:'<span class="py-kw">print</span>( <span style="color:#D4882A;font-weight:700">___</span> )',
+  ph:'"我愛 Python"',
+  cr:['"我愛 Python"',"'我愛 Python'"],
+  ex:'文字要用引號包起來，Python 才知道那是「要顯示的文字」。<br>雙引號 <strong>" "</strong> 和單引號 <strong>\' \'</strong> 都可以，效果一樣！',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"我愛 Python"</span>)<br><span class="py-cmt"># → 輸出：我愛 Python</span>' },
+
+{ id:103, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'執行這段程式，螢幕會顯示什麼？',
+  cb:'<span class="py-kw">print</span>(<span class="py-str">"Python 好好玩"</span>)',
+  op:['Python','"Python 好好玩"','Python 好好玩','什麼都不顯示'], cr:2,
+  ex:'print() 輸出時，<strong>引號不會顯示出來</strong>！<br>引號是給 Python 看的，輸出時會消失，只留下裡面的內容。',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"Python 好好玩"</span>)<br><span class="py-cmt"># → 輸出：Python 好好玩（沒有引號）</span>' },
+
+{ id:104, sg:1, tp:'write', bg:'⌨️ 寫一行 Python',
+  tx:'請寫一行 Python，讓它顯示「今天天氣真好！」',
+  ht:'💡 用 print() 指令，括號裡的文字要用引號包住',
+  ph:'在這裡寫你的程式碼...',
+  cr:['print("今天天氣真好！")',"print('今天天氣真好！')"], tt:'今天天氣真好！',
+  ex:'<strong>print("今天天氣真好！")</strong> 三步驟：<br>① print — 指令名稱（全小寫）<br>② () — 括號是必要的<br>③ "文字" — 引號包住要顯示的內容',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"今天天氣真好！"</span>)<br><span class="py-cmt"># → 輸出：今天天氣真好！</span>' },
+
+{ id:105, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'以下哪一行 Python 是正確的寫法？',
+  ht:'💡 注意大小寫、括號種類、還有引號',
+  op:['print(你好)','Print("你好")','print("你好")','print["你好"]'], cr:2,
+  ex:'<strong>C：print("你好")</strong> 才對！<br>• A：文字沒有引號 ❌<br>• B：大寫 <strong>P</strong>rint 是錯的，Python 大小寫有差 ❌<br>• D：應該用圓括號 ()，不是方括號 [] ❌',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"你好"</span>)  <span class="py-cmt"># ✅ 正確！</span>' },
+
+{ id:106, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'在 Python 裡，「#」符號代表什麼？',
+  op:['數學的井字號','特殊顏色標記','錯誤標記','註解（說明文字，程式不執行）'], cr:3,
+  ex:'<strong>#</strong> 是「註解符號」。# 後面的文字是給人看的說明，Python 執行時會完全忽略它。<br><br>好的程式習慣：寫清楚的註解，讓自己未來看得懂！',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"你好"</span>)  <span class="py-cmt"># 這是註解，不會執行</span>' },
+
+{ id:107, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'下面哪一行是「註解」？（程式不會執行它）',
+  op:['print("這是說明")','// 這是說明','# 這是說明','/* 這是說明 */'], cr:2,
+  ex:'Python 的註解只有一種寫法：<strong>#</strong> 開頭。<br>（// 是 JavaScript 的寫法，/* */ 是 C 語言的寫法，Python 不支援這兩種）',
+  cd:'<span class="py-cmt"># 這是正確的 Python 註解寫法</span><br><span class="py-kw">print</span>(<span class="py-str">"Hello"</span>)  <span class="py-cmt"># 行尾也可以寫註解</span>' },
+
+{ id:108, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面這段程式，畫面會顯示什麼？',
+  cb:'<span class="py-cmt"># 這是我的第一個程式</span><br><span class="py-kw">print</span>(<span class="py-str">"Hello!"</span>)',
+  op:['這是我的第一個程式','Hello!','# 這是我的第一個程式 和 Hello!','什麼都不顯示'], cr:1,
+  ex:'註解（# 開頭）完全不會執行，畫面不會顯示它的內容。<br>只有 <strong>print("Hello!")</strong> 這行會執行，所以只顯示 <strong>Hello!</strong>',
+  cd:'<span class="py-cmt"># 這行是註解，不執行</span><br><span class="py-kw">print</span>(<span class="py-str">"Hello!"</span>)  <span class="py-cmt"># → 輸出：Hello!</span>' },
+
+{ id:109, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'print("A", "B") 會顯示什麼？',
+  ht:'💡 print 可以同時顯示多個東西，用逗號分隔',
+  op:['AB','A,B','A B','A"B"'], cr:2,
+  ex:'print() 裡用逗號分隔多個值，輸出時會自動在中間加一個<strong>空格</strong>。<br>所以 print("A", "B") 輸出的是 <strong>A B</strong>（中間有空格）。',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"A"</span>, <span class="py-str">"B"</span>)  <span class="py-cmt"># → 輸出：A B</span>' },
+
+{ id:110, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'print(1 + 1) 會顯示什麼？',
+  op:['1 + 1','"2"','2','1+1'], cr:2,
+  ex:'print() 不只能顯示文字，也可以計算數學再顯示結果。<br>1 + 1 = 2，所以 print(1 + 1) 顯示的是 <strong>2</strong>（數字，不是文字）。',
+  cd:'<span class="py-kw">print</span>(<span class="py-num">1</span> + <span class="py-num">1</span>)  <span class="py-cmt"># → 輸出：2</span>' },
+
+{ id:111, sg:1, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓程式顯示數字 42（不是文字，不用引號），括號裡填什麼？',
+  tm:'<span class="py-kw">print</span>( <span style="color:#D4882A;font-weight:700">___</span> )',
+  ph:'42',
+  cr:['42'],
+  ex:'顯示<strong>數字</strong>時，不需要引號！<br>• print(42) ← 顯示數字 42 ✅<br>• print("42") ← 顯示文字 "42"，也可以，但它是文字不是數字',
+  cd:'<span class="py-kw">print</span>(<span class="py-num">42</span>)  <span class="py-cmt"># → 輸出：42</span>' },
+
+{ id:112, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'print("Hello") 和 print(\'Hello\') 有什麼差別？',
+  op:['前者正確，後者會出錯','後者正確，前者會出錯','前者輸出 Hello，後者輸出 \'Hello\'','完全一樣，都輸出 Hello'], cr:3,
+  ex:'Python 的字串可以用<strong>雙引號 " "</strong> 或<strong>單引號 \' \'</strong> 包起來，效果完全相同。<br>選一種你喜歡的，整個程式用同一種就好！',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"Hello"</span>)   <span class="py-cmt"># → Hello</span><br><span class="py-kw">print</span>(<span class="py-str">\'Hello\'</span>)   <span class="py-cmt"># → Hello（一樣！）</span>' },
+
+/* ── Stage 2: 變數 / 字串 / 數字 ── */
+{ id:201, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'在 Python 裡，「變數」是什麼？',
+  op:['一種特殊符號','用來儲存資料的「盒子」','一種錯誤訊息','print 的別名'], cr:1,
+  ex:'<strong>變數</strong>就像一個有名字的盒子，你可以把資料放進去，之後隨時拿出來用。<br><br>例如 name = "小明"，就是建立一個叫 name 的盒子，裡面放 "小明"。',
+  cd:'name = <span class="py-str">"小明"</span>  <span class="py-cmt"># 建立變數</span><br><span class="py-kw">print</span>(name)    <span class="py-cmt"># → 輸出：小明</span>' },
+
+{ id:202, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'要讓 x 儲存數字 10，應該怎麼寫？',
+  op:['x == 10','x => 10','x = 10','10 = x'], cr:2,
+  ex:'用 <strong>=</strong>（單個等號）把右邊的值存到左邊的變數。<br>• x = 10 ← 把 10 放進 x 這個盒子 ✅<br>• x == 10 ← 這是「比較是否相等」，不是賦值 ❌',
+  cd:'x = <span class="py-num">10</span><br><span class="py-kw">print</span>(x)  <span class="py-cmt"># → 輸出：10</span>' },
+
+{ id:203, sg:2, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓 name 這個變數儲存文字「小明」，等號右邊填什麼？',
+  tm:'name = <span style="color:#D4882A;font-weight:700">___</span>',
+  ph:'"小明"',
+  cr:['"小明"',"'小明'"],
+  ex:'儲存文字時，要用引號包起來：<strong>"小明"</strong> 或 <strong>\'小明\'</strong> 都正確。<br>（不加引號的話，Python 會以為「小明」是另一個變數名稱，找不到就報錯！）',
+  cd:'name = <span class="py-str">"小明"</span><br><span class="py-kw">print</span>(name)  <span class="py-cmt"># → 輸出：小明</span>' },
+
+{ id:204, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面這段程式，會顯示什麼？',
+  cb:'x = <span class="py-num">5</span><br><span class="py-kw">print</span>(x)',
+  op:['x','"x"','5','x = 5'], cr:2,
+  ex:'print(x) 會去找 x 這個變數裡面的值，然後把它顯示出來。<br>x 裡面存的是 5，所以顯示 <strong>5</strong>。<br>注意：print(x) 沒有引號，所以 x 是變數，不是文字。',
+  cd:'x = <span class="py-num">5</span><br><span class="py-kw">print</span>(x)  <span class="py-cmt"># → 輸出：5</span>' },
+
+{ id:205, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'下面哪個變數名稱是「正確的」？',
+  ht:'💡 Python 變數名稱的規則：只能用字母、數字、底線，不能用空格或符號，不能數字開頭',
+  op:['1name','my-name','my_name','my name'], cr:2,
+  ex:'Python 變數命名規則：<br>• 只能用字母、數字、底線 _<br>• 不能用空格或符號（- / @ 等）<br>• 不能數字開頭<br><br><strong>my_name</strong> ✅（底線連接）',
+  cd:'my_name = <span class="py-str">"小明"</span>  <span class="py-cmt"># ✅ 正確</span><br>my name = <span class="py-str">"小明"</span>   <span class="py-cmt"># ❌ 有空格，錯誤</span>' },
+
+{ id:206, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面這段程式，會顯示什麼？',
+  cb:'x = <span class="py-num">3</span><br>x = <span class="py-num">7</span><br><span class="py-kw">print</span>(x)',
+  op:['3','7','3 7','x'], cr:1,
+  ex:'變數可以隨時被更新！第二行 x = 7 把原本的 3 <strong>蓋掉</strong>，換成 7。<br>所以最後 print(x) 顯示的是 <strong>7</strong>。',
+  cd:'x = <span class="py-num">3</span>   <span class="py-cmt"># x 存 3</span><br>x = <span class="py-num">7</span>   <span class="py-cmt"># x 改成 7</span><br><span class="py-kw">print</span>(x)  <span class="py-cmt"># → 7</span>' },
+
+{ id:207, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'在 Python 裡，"你好" 這種用引號包起來的文字叫什麼？',
+  op:['整數（int）','布林值（bool）','字串（str）','清單（list）'], cr:2,
+  ex:'用引號包起來的文字叫做「<strong>字串（string，縮寫 str）</strong>」。<br>不管裡面是中文、英文、數字還是符號，只要有引號就是字串！',
+  cd:'<span class="py-kw">print</span>(<span class="py-kw">type</span>(<span class="py-str">"你好"</span>))  <span class="py-cmt"># → &lt;class \'str\'&gt;</span>' },
+
+{ id:208, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面這段程式，會顯示什麼？',
+  cb:'name = <span class="py-str">"小明"</span><br><span class="py-kw">print</span>(<span class="py-str">"你好，"</span> + name)',
+  op:['你好，name','你好，小明','"你好，" + name','出錯'], cr:1,
+  ex:'用 <strong>+</strong> 可以把兩段文字「拼接」在一起。<br>"你好，" + name → "你好，" + "小明" → <strong>你好，小明</strong>',
+  cd:'name = <span class="py-str">"小明"</span><br><span class="py-kw">print</span>(<span class="py-str">"你好，"</span> + name)  <span class="py-cmt"># → 你好，小明</span>' },
+
+{ id:209, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'len("Python") 的結果是？',
+  ht:'💡 len() 是計算字串長度（幾個字）的函式',
+  op:['Python','6','5','"6"'], cr:1,
+  ex:'<strong>len()</strong> 計算字串裡有幾個字元。<br>"Python" 有 P-y-t-h-o-n 共 <strong>6</strong> 個字母，所以 len("Python") = 6。',
+  cd:'<span class="py-kw">print</span>(<span class="py-kw">len</span>(<span class="py-str">"Python"</span>))  <span class="py-cmt"># → 6</span><br><span class="py-kw">print</span>(<span class="py-kw">len</span>(<span class="py-str">"你好"</span>))    <span class="py-cmt"># → 2</span>' },
+
+{ id:210, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'"10" + "3" 的結果是？',
+  ht:'💡 這兩個都是字串（有引號），不是數字！',
+  op:['13','"13"','103','"103"'], cr:3,
+  ex:'這是一個很重要的觀念！<br>• <strong>數字 10 + 3 = 13</strong>（加法）<br>• <strong>字串 "10" + "3" = "103"</strong>（拼接！）<br><br>字串的 + 是把兩段文字接在一起，不是計算。',
+  cd:'<span class="py-kw">print</span>(<span class="py-num">10</span> + <span class="py-num">3</span>)      <span class="py-cmt"># → 13（數字加法）</span><br><span class="py-kw">print</span>(<span class="py-str">"10"</span> + <span class="py-str">"3"</span>)  <span class="py-cmt"># → 103（字串拼接）</span>' },
+
+{ id:211, sg:2, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓 age 這個變數儲存數字 18（不是文字），等號右邊填什麼？',
+  tm:'age = <span style="color:#D4882A;font-weight:700">___</span>',
+  ph:'18',
+  cr:['18'],
+  ex:'儲存<strong>數字</strong>時，不用引號！<br>• age = 18 ← 儲存數字 18 ✅<br>• age = "18" ← 儲存文字 "18"，不一樣喔！',
+  cd:'age = <span class="py-num">18</span><br><span class="py-kw">print</span>(age)        <span class="py-cmt"># → 18</span><br><span class="py-kw">print</span>(age + <span class="py-num">2</span>)   <span class="py-cmt"># → 20（可以計算）</span>' },
+
+{ id:212, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面這段程式，name 最後等於什麼？',
+  cb:'name = <span class="py-str">"小華"</span><br>name = <span class="py-str">"小明"</span><br><span class="py-kw">print</span>(name)',
+  op:['小華','小明','小華 小明','name'], cr:1,
+  ex:'每次用 = 賦值，都會<strong>蓋掉</strong>之前的值。<br>第二行把 "小明" 存進去，"小華" 就不見了。<br>所以 print(name) 顯示 <strong>小明</strong>。',
+  cd:'name = <span class="py-str">"小華"</span>  <span class="py-cmt"># 先存小華</span><br>name = <span class="py-str">"小明"</span>  <span class="py-cmt"># 蓋掉，改成小明</span><br><span class="py-kw">print</span>(name)    <span class="py-cmt"># → 小明</span>' },
+
+/* ── Stage 3: input ── */
+{ id:301, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'在 Python 裡，哪個函式可以讓程式「等待使用者輸入文字」？',
+  op:['get()','read()','input()','scan()'], cr:2,
+  ex:'<strong>input()</strong> 會讓程式暫停，等使用者從鍵盤輸入文字，然後按 Enter。<br>使用者輸入的文字會被存下來，讓你使用。',
+  cd:'name = <span class="py-kw">input</span>(<span class="py-str">"你叫什麼名字？"</span>)<br><span class="py-kw">print</span>(<span class="py-str">"你好，"</span> + name)' },
+
+{ id:302, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者用 input() 輸入的資料，預設是什麼型別？',
+  op:['整數（int）','字串（str）','小數（float）','布林值（bool）'], cr:1,
+  ex:'<strong>input() 永遠回傳字串（str）</strong>，就算使用者輸入 123，也是字串 "123"，不是數字 123。<br>如果要做計算，需要用 int() 或 float() 轉換。',
+  cd:'age = <span class="py-kw">input</span>(<span class="py-str">"幾歲？"</span>)<br><span class="py-kw">print</span>(<span class="py-kw">type</span>(age))  <span class="py-cmt"># → &lt;class \'str\'&gt;</span>' },
+
+{ id:303, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'name = input("你叫什麼名字？") 這行程式會做什麼？',
+  op:['直接把 "你叫什麼名字？" 存到 name','顯示提示，等使用者輸入，把輸入存到 name','顯示問題，什麼都不做','把 name 印在螢幕上'], cr:1,
+  ex:'input() 的流程：<br>① 顯示括號裡的提示訊息<br>② 等使用者輸入<br>③ 使用者按 Enter 後，把輸入的文字存到左邊的變數（name）',
+  cd:'name = <span class="py-kw">input</span>(<span class="py-str">"你叫什麼名字？"</span>)<br><span class="py-cmt"># 程式在這裡等你輸入...</span><br><span class="py-kw">print</span>(<span class="py-str">"你好，"</span> + name)' },
+
+{ id:304, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者輸入「小明」後，下面程式會顯示什麼？',
+  cb:'name = <span class="py-kw">input</span>(<span class="py-str">"名字？"</span>)<br><span class="py-kw">print</span>(<span class="py-str">"你好，"</span> + name)',
+  op:['你好，name','你好，小明','名字？小明','出錯'], cr:1,
+  ex:'使用者輸入「小明」後，name 就變成 "小明"。<br>然後 "你好，" + name → "你好，" + "小明" → <strong>你好，小明</strong>',
+  cd:'name = <span class="py-kw">input</span>(<span class="py-str">"名字？"</span>)  <span class="py-cmt"># 使用者輸入：小明</span><br><span class="py-kw">print</span>(<span class="py-str">"你好，"</span> + name)  <span class="py-cmt"># → 你好，小明</span>' },
+
+{ id:305, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'如果想讓使用者輸入一個「數字」並做計算，需要怎麼做？',
+  op:['不用做任何事，直接計算','用 str() 轉換','用 int() 或 float() 轉換','用 print() 轉換'], cr:2,
+  ex:'input() 回傳的是字串，不能直接做數學。<br>要先用 <strong>int()</strong>（整數）或 <strong>float()</strong>（小數）轉換：<br>age = int(input("幾歲？"))',
+  cd:'num = <span class="py-kw">int</span>(<span class="py-kw">input</span>(<span class="py-str">"輸入數字："</span>))<br><span class="py-kw">print</span>(num + <span class="py-num">10</span>)  <span class="py-cmt"># 輸入 5 → 顯示 15</span>' },
+
+{ id:306, sg:3, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓程式把使用者輸入的文字轉成整數，括號前填什麼函式名稱？',
+  tm:'age = <span style="color:#D4882A;font-weight:700">___</span>( <span class="py-kw">input</span>(<span class="py-str">"幾歲？"</span>) )',
+  ph:'int',
+  cr:['int'],
+  ex:'<strong>int()</strong> 可以把字串轉成整數。<br>int("18") → 18（數字）<br>這樣才能做加減乘除！',
+  cd:'age = <span class="py-kw">int</span>(<span class="py-kw">input</span>(<span class="py-str">"幾歲？"</span>))<br><span class="py-kw">print</span>(age + <span class="py-num">1</span>)  <span class="py-cmt"># 明年幾歲</span>' },
+
+{ id:307, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者輸入 5，下面程式會顯示什麼？',
+  cb:'num = <span class="py-kw">int</span>(<span class="py-kw">input</span>(<span class="py-str">"數字："</span>))<br><span class="py-kw">print</span>(num + <span class="py-num">3</span>)',
+  op:['num + 3','53','8','出錯'], cr:2,
+  ex:'int(input()) 先把輸入轉成數字，所以 num = 5（數字）。<br>5 + 3 = <strong>8</strong>！',
+  cd:'num = <span class="py-kw">int</span>(<span class="py-kw">input</span>(<span class="py-str">"數字："</span>))  <span class="py-cmt"># 輸入 5</span><br><span class="py-kw">print</span>(num + <span class="py-num">3</span>)              <span class="py-cmt"># → 8</span>' },
+
+{ id:308, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'input() 括號裡的文字有什麼作用？',
+  op:['沒有作用','作為「提示訊息」顯示在輸入前','是使用者的預設輸入','是錯誤訊息'], cr:1,
+  ex:'input() 括號裡的字串是<strong>提示訊息（prompt）</strong>，顯示在輸入框前面，告訴使用者要輸入什麼。<br>不寫也可以，但有提示訊息更友善！',
+  cd:'name = <span class="py-kw">input</span>()  <span class="py-cmt"># 沒有提示，使用者不知道要輸什麼</span><br>name = <span class="py-kw">input</span>(<span class="py-str">"名字？"</span>)  <span class="py-cmt"># 有提示，清楚多了</span>' },
+
+{ id:309, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者輸入 "apple"，下面程式會顯示什麼？',
+  cb:'fruit = <span class="py-kw">input</span>(<span class="py-str">"水果名稱："</span>)<br><span class="py-kw">print</span>(fruit.upper())',
+  op:['apple','APPLE','fruit','出錯'], cr:1,
+  ex:'<strong>.upper()</strong> 是字串的方法，把所有字母轉成大寫。<br>"apple".upper() → <strong>"APPLE"</strong>',
+  cd:'fruit = <span class="py-kw">input</span>(<span class="py-str">"水果："</span>)  <span class="py-cmt"># 輸入：apple</span><br><span class="py-kw">print</span>(fruit.upper())    <span class="py-cmt"># → APPLE</span>' },
+
+{ id:310, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'要讓使用者輸入「小數」（例如 3.14），應該用哪個轉換？',
+  op:['int(input())','str(input())','float(input())','不需要轉換'], cr:2,
+  ex:'<strong>float()</strong> 可以把字串轉成小數。<br>• int() → 整數（1, 2, 3...）<br>• float() → 小數（1.5, 3.14...）',
+  cd:'price = <span class="py-kw">float</span>(<span class="py-kw">input</span>(<span class="py-str">"價格："</span>))<br><span class="py-kw">print</span>(price * <span class="py-num">2</span>)  <span class="py-cmt"># 輸入 3.5 → 7.0</span>' },
+
+{ id:311, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'以下哪行程式能正確讓使用者輸入名字後顯示「你好，[名字]」？',
+  op:['print("你好，" + input("名字？"))','input("你好，" + name)','print("你好，" + name)','name = print("名字？")'], cr:0,
+  ex:'<strong>A</strong> 是正確的！可以把 input() 直接放在 print() 裡面。<br>input() 先取得輸入，然後 + 拼接，最後 print() 顯示出來。<br><br>C 是錯的，因為 name 還沒有定義過！',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"你好，"</span> + <span class="py-kw">input</span>(<span class="py-str">"名字？"</span>))<br><span class="py-cmt"># 一行搞定！</span>' },
+
+{ id:312, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者輸入 20，下面程式會顯示什麼？',
+  cb:'age = <span class="py-kw">int</span>(<span class="py-kw">input</span>(<span class="py-str">"幾歲？"</span>))<br><span class="py-kw">print</span>(<span class="py-str">"你還有"</span>, <span class="py-num">100</span> - age, <span class="py-str">"年到 100 歲"</span>)',
+  op:['你還有 80 年到 100 歲','你還有 100-age 年到 100 歲','出錯','你還有 20 年'], cr:0,
+  ex:'100 - 20 = 80。<br>print() 裡用逗號分隔，輸出時自動加空格：<br><strong>你還有 80 年到 100 歲</strong>',
+  cd:'age = <span class="py-kw">int</span>(<span class="py-kw">input</span>(<span class="py-str">"幾歲？"</span>))  <span class="py-cmt"># 輸入 20</span><br><span class="py-kw">print</span>(<span class="py-str">"你還有"</span>, <span class="py-num">100</span>-age, <span class="py-str">"年到100歲"</span>)  <span class="py-cmt"># → 你還有 80 年到100歲</span>' },
+
+/* ── Stage 4: if 判斷 ── */
+{ id:401, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'在 Python 裡，「if」是用來做什麼的？',
+  op:['重複執行程式','「如果⋯就⋯」的條件判斷','顯示文字','取得使用者輸入'], cr:1,
+  ex:'<strong>if</strong> 讓程式做「判斷」：如果條件成立，就執行某段程式碼；不成立就跳過。<br><br>就像日常生活：「如果下雨，就帶傘」',
+  cd:'x = <span class="py-num">10</span><br><span class="py-kw">if</span> x > <span class="py-num">5</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"x 大於 5"</span>)' },
+
+{ id:402, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'以下 if 的寫法，哪個是正確的 Python 語法？',
+  op:['if x > 5 { print("大") }','if (x > 5): print("大")','if x > 5: print("大")','if x > 5 then print("大")'], cr:2,
+  ex:'Python 的 if 語法：<br><strong>if 條件:</strong>（條件後面是冒號 :）<br>    縮排的程式碼（屬於 if 的範圍）<br><br>不需要大括號 {}，也不需要 then！',
+  cd:'<span class="py-kw">if</span> x > <span class="py-num">5</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"大"</span>)  <span class="py-cmt"># 縮排 4 格</span>' },
+
+{ id:403, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'x = 10，執行下面程式，會顯示什麼？',
+  cb:'<span class="py-kw">if</span> x > <span class="py-num">5</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"大"</span>)',
+  op:['大','x > 5','什麼都不顯示','True'], cr:0,
+  ex:'x = 10，10 > 5 是 True（成立），所以執行 print("大")，顯示 <strong>大</strong>。',
+  cd:'x = <span class="py-num">10</span><br><span class="py-kw">if</span> x > <span class="py-num">5</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"大"</span>)  <span class="py-cmt"># → 大</span>' },
+
+{ id:404, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'x = 3，執行下面程式，會顯示什麼？',
+  cb:'<span class="py-kw">if</span> x > <span class="py-num">5</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"大"</span>)',
+  op:['大','小','什麼都不顯示','False'], cr:2,
+  ex:'x = 3，3 > 5 是 False（不成立），所以 if 裡面的程式碼<strong>被跳過</strong>，什麼都不顯示。',
+  cd:'x = <span class="py-num">3</span><br><span class="py-kw">if</span> x > <span class="py-num">5</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"大"</span>)  <span class="py-cmt"># 條件不成立，跳過</span>' },
+
+{ id:405, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'x = 3，執行下面程式，會顯示什麼？',
+  cb:'<span class="py-kw">if</span> x > <span class="py-num">5</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"大"</span>)<br><span class="py-kw">else</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"小"</span>)',
+  op:['大','小','大 小','什麼都不顯示'], cr:1,
+  ex:'x = 3，3 > 5 不成立，所以不執行 if，改執行 <strong>else</strong> 的部分，顯示 <strong>小</strong>。<br>if...else 就是「如果...否則...」。',
+  cd:'<span class="py-kw">if</span> x > <span class="py-num">5</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"大"</span>)<br><span class="py-kw">else</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"小"</span>)  <span class="py-cmt"># x=3 → 顯示「小」</span>' },
+
+{ id:406, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'Python 的「縮排」（if 裡面程式前面的空格）代表什麼？',
+  op:['只是讓程式好看','決定哪些程式碼「屬於」if 的範圍','完全沒用','是錯誤的寫法'], cr:1,
+  ex:'Python 用<strong>縮排</strong>（通常 4 個空格）來表示從屬關係。<br>if 下面縮排的程式碼 = 「屬於這個 if 的程式碼」。<br>縮排錯誤會導致程式出錯！',
+  cd:'<span class="py-kw">if</span> x > <span class="py-num">5</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"屬於if"</span>)   <span class="py-cmt"># 縮排→屬於if</span><br><span class="py-kw">print</span>(<span class="py-str">"不屬於if"</span>)  <span class="py-cmt"># 沒縮排→不屬於</span>' },
+
+{ id:407, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'== （雙等號）和 = （單等號）的差別是？',
+  op:['完全一樣','== 是比較是否相等，= 是賦值（存進去）','== 是賦值，= 是比較','都是賦值'], cr:1,
+  ex:'這是很多初學者容易混淆的地方！<br>• <strong>=</strong> 賦值：把右邊的值存到左邊的變數<br>• <strong>==</strong> 比較：判斷左右兩邊是否相等，回傳 True 或 False',
+  cd:'x = <span class="py-num">5</span>         <span class="py-cmt"># = 賦值：把 5 存到 x</span><br>x == <span class="py-num">5</span>       <span class="py-cmt"># == 比較：x 等於 5 嗎？→ True</span>' },
+
+{ id:408, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'x = 5，執行 if x == 5: print("是5") 會顯示什麼？',
+  op:['是5','什麼都不顯示','x == 5','True'], cr:0,
+  ex:'x = 5，所以 x == 5 是 True（相等），if 成立，執行 print("是5")，顯示 <strong>是5</strong>。',
+  cd:'x = <span class="py-num">5</span><br><span class="py-kw">if</span> x == <span class="py-num">5</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"是5"</span>)  <span class="py-cmt"># → 是5</span>' },
+
+{ id:409, sg:4, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓 score >= 60 時顯示「及格」，條件符號填什麼？',
+  tm:'<span class="py-kw">if</span> score <span style="color:#D4882A;font-weight:700">___</span> <span class="py-num">60</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"及格"</span>)',
+  ph:'>= 或 >=',
+  cr:['>='],
+  ex:'<strong>>=</strong> 是「大於或等於」的意思。<br>常見的比較符號：<br>> 大於 / < 小於 / >= 大於等於 / <= 小於等於 / == 等於 / != 不等於',
+  cd:'score = <span class="py-num">75</span><br><span class="py-kw">if</span> score >= <span class="py-num">60</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"及格"</span>)  <span class="py-cmt"># → 及格</span>' },
+
+{ id:410, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'age = 20，執行下面程式，會顯示什麼？',
+  cb:'<span class="py-kw">if</span> age >= <span class="py-num">18</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"成年了"</span>)<br><span class="py-kw">elif</span> age >= <span class="py-num">13</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"青少年"</span>)<br><span class="py-kw">else</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"小朋友"</span>)',
+  op:['成年了','青少年','小朋友','全部都顯示'], cr:0,
+  ex:'age = 20，20 >= 18 成立，執行第一個 print("成年了")，然後<strong>直接跳出</strong>整個 if/elif/else，不再檢查後面的條件。',
+  cd:'<span class="py-cmt"># elif = else if（否則，如果）</span><br><span class="py-cmt"># 從上到下找第一個成立的條件</span>' },
+
+{ id:411, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'「elif」是什麼意思？',
+  op:['沒有特別意義','else if 的縮寫，意思是「否則，如果...」','end if','一種錯誤寫法'], cr:1,
+  ex:'<strong>elif</strong> = else if，用在多個條件判斷時。<br>結構：if → elif → elif → else<br>從上到下，找到第一個成立的條件就執行，其他跳過。',
+  cd:'<span class="py-kw">if</span> score >= <span class="py-num">90</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"優秀"</span>)<br><span class="py-kw">elif</span> score >= <span class="py-num">60</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"及格"</span>)<br><span class="py-kw">else</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"不及格"</span>)' },
+
+{ id:412, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'下面哪個不是 Python 的比較運算符？',
+  op:['>','<','==','='], cr:3,
+  ex:'<strong>=</strong>（單等號）是<strong>賦值</strong>，不是比較。<br>比較運算符：> < >= <= == !=<br>賦值：=（只有它一個）',
+  cd:'<span class="py-kw">if</span> x > <span class="py-num">5</span>:   <span class="py-cmt"># > 是比較 ✅</span><br><span class="py-kw">if</span> x == <span class="py-num">5</span>:  <span class="py-cmt"># == 是比較 ✅</span><br>x = <span class="py-num">5</span>       <span class="py-cmt"># = 是賦值，不是比較</span>' },
+
+/* ── Stage 5: for 迴圈 ── */
+{ id:501, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'在 Python 裡，「for 迴圈」是用來做什麼的？',
+  op:['條件判斷','重複執行一段程式碼','取得使用者輸入','顯示文字'], cr:1,
+  ex:'<strong>for 迴圈</strong>讓你重複執行一段程式碼，不用手動寫很多次。<br><br>想印 100 次「你好」？用 for 迴圈，一行搞定！',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">3</span>):<br>    <span class="py-kw">print</span>(<span class="py-str">"你好"</span>)  <span class="py-cmt"># 印 3 次</span>' },
+
+{ id:502, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'range(5) 包含哪些數字？',
+  op:['1, 2, 3, 4, 5','0, 1, 2, 3, 4','0, 1, 2, 3, 4, 5','1, 2, 3, 4'], cr:1,
+  ex:'<strong>range(5)</strong> 從 <strong>0</strong> 開始，到 4 結束（不包含 5）。<br>記憶法：range(n) = 0 到 n-1，共 n 個數。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">5</span>):<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># 輸出：0 1 2 3 4</span>' },
+
+{ id:503, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面這段程式，「你好」會出現幾次？',
+  cb:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">3</span>):<br>    <span class="py-kw">print</span>(<span class="py-str">"你好"</span>)',
+  op:['1 次','2 次','3 次','0 次'], cr:2,
+  ex:'range(3) 給出 0, 1, 2，共 3 個數，所以迴圈執行 <strong>3 次</strong>，"你好" 出現 3 次。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">3</span>):<br>    <span class="py-kw">print</span>(<span class="py-str">"你好"</span>)<br><span class="py-cmt"># 輸出：你好 / 你好 / 你好</span>' },
+
+{ id:504, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'for 迴圈的語法後面要加什麼符號？',
+  op:['分號 ;','冒號 :','括號 ()','什麼都不用'], cr:1,
+  ex:'和 if 一樣，<strong>for</strong> 後面也需要冒號 <strong>:</strong>，下面的程式碼要縮排。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">5</span>):<span class="py-cmt">  ← 冒號！</span><br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># 縮排</span>' },
+
+{ id:505, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'for i in range(1, 4): print(i) 會顯示什麼？',
+  op:['1 2 3 4','1 2 3','0 1 2 3','0 1 2'], cr:1,
+  ex:'<strong>range(1, 4)</strong> 從 1 開始，到 3 結束（不包含 4）：1, 2, 3。<br>range(start, stop)：start 包含，stop 不包含。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">1</span>, <span class="py-num">4</span>):<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># → 1, 2, 3</span>' },
+
+{ id:506, sg:5, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓程式重複顯示「加油！」五次，range 的括號裡填什麼數字？',
+  tm:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>( <span style="color:#D4882A;font-weight:700">___</span> ):<br>    <span class="py-kw">print</span>(<span class="py-str">"加油！"</span>)',
+  ph:'5',
+  cr:['5'],
+  ex:'range(5) 讓迴圈執行 5 次，所以「加油！」印 5 次。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">5</span>):<br>    <span class="py-kw">print</span>(<span class="py-str">"加油！"</span>)  <span class="py-cmt"># 印 5 次</span>' },
+
+{ id:507, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'for i in range(10): 最後一次迴圈，i 等於多少？',
+  op:['10','9','0','1'], cr:1,
+  ex:'range(10) = 0, 1, 2, ..., 9。最後一個數是 <strong>9</strong>（不包含 10）。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">10</span>):<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># 最後一行輸出：9</span>' },
+
+{ id:508, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'for i in [1, 2, 3]: print(i) 會顯示什麼？',
+  op:['[1, 2, 3]','1 2 3（同一行）','1（第一行）2（第二行）3（第三行）','i'], cr:2,
+  ex:'for 迴圈也可以直接用清單（list），i 依序變成 1、2、3，每次 print(i) 輸出一行。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> [<span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>]:<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># → 1 / 2 / 3（各一行）</span>' },
+
+{ id:509, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'想讓 range 包含 1 到 5（包含 5），應該怎麼寫？',
+  op:['range(5)','range(1, 5)','range(1, 6)','range(6)'], cr:2,
+  ex:'range(1, 6) = 從 1 開始，到 5 結束（stop=6，不包含 6）：1, 2, 3, 4, 5。<br>記住：stop 那個數<strong>不包含</strong>！所以要包含 5，stop 要寫 6。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">1</span>, <span class="py-num">6</span>):<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># → 1 2 3 4 5</span>' },
+
+{ id:510, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'for i in "Hello": print(i) 會顯示什麼？',
+  op:['Hello','H e l l o（每個字母各一行）','"Hello"','5 個 Hello'], cr:1,
+  ex:'for 迴圈可以遍歷字串的每一個字元！<br>i 依序變成 H, e, l, l, o，每次 print(i) 輸出一個字母。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-str">"Hello"</span>:<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># → H / e / l / l / o</span>' },
+
+{ id:511, sg:5, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓迴圈印出 1 到 5，range 的第二個參數填什麼？',
+  tm:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">1</span>, <span style="color:#D4882A;font-weight:700">___</span>):<br>    <span class="py-kw">print</span>(i)',
+  ph:'6',
+  cr:['6'],
+  ex:'range(1, 6) 從 1 到 5（stop=6 不包含）。<br>要包含 5，stop 要比 5 多 1，所以填 <strong>6</strong>。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">1</span>, <span class="py-num">6</span>):<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># → 1 2 3 4 5</span>' },
+
+{ id:512, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'下面的程式，total 最後等於多少？',
+  cb:'total = <span class="py-num">0</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">4</span>):<br>    total = total + <span class="py-num">1</span>',
+  op:['0','3','4','10'], cr:2,
+  ex:'迴圈執行 4 次（range(4) = 0,1,2,3）。<br>每次 total = total + 1：0→1→2→3→<strong>4</strong>。<br>這是計算迴圈次數的常見寫法！',
+  cd:'total = <span class="py-num">0</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">4</span>):<br>    total = total + <span class="py-num">1</span><br><span class="py-kw">print</span>(total)  <span class="py-cmt"># → 4</span>' },
+
+
+/* ── Stage 1 補充題 Q113–Q130 ── */
+{ id:113, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'print() 括號裡什麼都不放，會顯示什麼？',
+  op:['會出錯','一行空白（空行）','顯示 None','不會執行'], cr:1,
+  ex:'print() 不放任何東西，會輸出一行<strong>空白</strong>。<br>有時候用來讓輸出更好看、分隔段落。',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"第一段"</span>)<br><span class="py-kw">print</span>()  <span class="py-cmt"># → 空白行</span><br><span class="py-kw">print</span>(<span class="py-str">"第二段"</span>)' },
+
+{ id:114, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面的程式，畫面上會有幾行文字？',
+  cb:'<span class="py-kw">print</span>(<span class="py-str">"早安"</span>)<br><span class="py-kw">print</span>(<span class="py-str">"晚安"</span>)',
+  op:['1 行','2 行','3 行','不確定'], cr:1,
+  ex:'每一個 print() 各自輸出一行，所以兩個 print() = <strong>2 行</strong>。<br>幾個 print() 就幾行，很直觀！',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"早安"</span>)  <span class="py-cmt"># 第 1 行</span><br><span class="py-kw">print</span>(<span class="py-str">"晚安"</span>)  <span class="py-cmt"># 第 2 行</span>' },
+
+{ id:115, sg:1, tp:'fill', bg:'✏️ 填空題',
+  tx:'括號裡填什麼，讓程式顯示「Python」這個單字？',
+  tm:'<span class="py-kw">print</span>( <span style="color:#D4882A;font-weight:700">___</span> )',
+  ph:'"Python"',
+  cr:['"Python"',"'Python'"],
+  ex:'要顯示文字，文字要用引號包起來：<strong>"Python"</strong> 或 <strong>\'Python\'</strong> 都可以。<br>引號裡面是什麼，就顯示什麼。',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"Python"</span>)  <span class="py-cmt"># → Python</span>' },
+
+{ id:116, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'print(3 * 4) 會顯示什麼？',
+  ht:'💡 * 是乘法符號',
+  op:['3 * 4','7','12','34'], cr:2,
+  ex:'print() 裡面可以做數學！3 × 4 = <strong>12</strong>，Python 會先計算再顯示結果。',
+  cd:'<span class="py-kw">print</span>(<span class="py-num">3</span> * <span class="py-num">4</span>)   <span class="py-cmt"># → 12</span><br><span class="py-kw">print</span>(<span class="py-num">2</span> * <span class="py-num">10</span>)  <span class="py-cmt"># → 20</span>' },
+
+{ id:117, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'print(10 - 7) 會顯示什麼？',
+  op:['10 - 7','3','17','-3'], cr:1,
+  ex:'10 - 7 = <strong>3</strong>。Python 的減法用 <strong>-</strong> 符號，和數學一樣。',
+  cd:'<span class="py-kw">print</span>(<span class="py-num">10</span> - <span class="py-num">7</span>)   <span class="py-cmt"># → 3</span><br><span class="py-kw">print</span>(<span class="py-num">100</span> - <span class="py-num">1</span>)  <span class="py-cmt"># → 99</span>' },
+
+{ id:118, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'print("你好" + "世界") 會顯示什麼？',
+  ht:'💡 字串用 + 是「拼接」，不是加法',
+  op:['你好 世界','你好+世界','你好世界','出錯'], cr:2,
+  ex:'兩個字串用 <strong>+</strong> 連接，會直接貼在一起（沒有空格）。<br>"你好" + "世界" → <strong>你好世界</strong><br>如果想要空格，要自己加：<br>"你好" + " " + "世界" → 你好 世界',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"你好"</span> + <span class="py-str">"世界"</span>)   <span class="py-cmt"># → 你好世界</span><br><span class="py-kw">print</span>(<span class="py-str">"你好"</span> + <span class="py-str">" 世界"</span>)  <span class="py-cmt"># → 你好 世界</span>' },
+
+{ id:119, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'print("5" + "5") 會顯示什麼？',
+  ht:'💡 注意："5" 是文字，不是數字！',
+  op:['10','5+5','55','出錯'], cr:2,
+  ex:'<strong>"5"</strong> 是字串（文字），不是數字 5。<br>字串的 + 是拼接，所以 "5" + "5" = <strong>"55"</strong>（不是 10）。<br>這是 Python 新手最常混淆的地方，記住：有引號 = 文字，沒有引號 = 數字！',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"5"</span> + <span class="py-str">"5"</span>)  <span class="py-cmt"># → 55（字串拼接）</span><br><span class="py-kw">print</span>(<span class="py-num">5</span> + <span class="py-num">5</span>)    <span class="py-cmt"># → 10（數字加法）</span>' },
+
+{ id:120, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'下面哪一行程式會出錯？',
+  op:['print("你好")','print(123)','print(你好)','print("123")'], cr:2,
+  ex:'<strong>C：print(你好)</strong> 會出錯！<br>因為沒有引號，Python 以為「你好」是某個變數名稱，找不到就報錯。<br>文字一定要用引號包起來！',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"你好"</span>)  <span class="py-cmt"># ✅ 有引號，正確</span><br><span class="py-kw">print</span>(你好)    <span class="py-cmt"># ❌ 沒引號，出錯</span>' },
+
+{ id:121, sg:1, tp:'write', bg:'⌨️ 寫一行 Python',
+  tx:'請寫一行 Python，讓程式顯示「我是學生！」',
+  ht:'💡 用 print()，文字記得加引號',
+  ph:'在這裡寫程式碼...',
+  cr:['print("我是學生！")',"print('我是學生！')"], tt:'我是學生！',
+  ex:'<strong>print("我是學生！")</strong> 就是答案。<br>只要結構正確：print + 括號 + 引號包住的文字，就可以了！',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"我是學生！"</span>)  <span class="py-cmt"># → 我是學生！</span>' },
+
+{ id:122, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'print(100) 顯示的是數字 100，還是文字 "100"（帶引號）？',
+  op:['文字 "100"（帶引號）','數字 100（不帶引號）','會出錯','顯示 number:100'], cr:1,
+  ex:'print(100) 顯示的是 <strong>100</strong>（就是單純的數字，沒有引號）。<br>不管是文字還是數字，print() 輸出時都<strong>不會顯示引號</strong>。',
+  cd:'<span class="py-kw">print</span>(<span class="py-num">100</span>)      <span class="py-cmt"># → 100</span><br><span class="py-kw">print</span>(<span class="py-str">"100"</span>)    <span class="py-cmt"># → 100（看起來一樣，但一個是數字一個是文字）</span>' },
+
+{ id:123, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'下面這行程式，# 後面那段有什麼作用？',
+  cb:'x = <span class="py-num">10</span>  <span class="py-cmt"># 把數字 10 存到 x</span>',
+  op:['這行程式會出錯','這段文字會被顯示出來','這是給人看的說明，程式不執行','x 變成文字'], cr:2,
+  ex:'<strong>#</strong> 後面的文字是「行末註解」，專門給開發者看的說明。<br>Python 執行時完全忽略 # 後面的內容。<br>這種寫法超常見，幫自己記錄「這行程式在幹嘛」！',
+  cd:'price = <span class="py-num">99</span>  <span class="py-cmt"># 商品價格</span><br><span class="py-kw">print</span>(price)  <span class="py-cmt"># 顯示價格 → 99</span>' },
+
+{ id:124, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'print("A", "B", "C") 會顯示什麼？',
+  ht:'💡 逗號分隔多個值，輸出時自動加空格',
+  op:['ABC','A,B,C','A B C','"A" "B" "C"'], cr:2,
+  ex:'print() 裡用<strong>逗號</strong>分隔多個值，輸出時每個值之間自動加一個<strong>空格</strong>。<br>A B C（中間各有空格）',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"A"</span>, <span class="py-str">"B"</span>, <span class="py-str">"C"</span>)    <span class="py-cmt"># → A B C</span><br><span class="py-kw">print</span>(<span class="py-str">"早"</span>, <span class="py-str">"安"</span>)        <span class="py-cmt"># → 早 安</span>' },
+
+{ id:125, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'下面這行會顯示什麼？',
+  cb:'<span class="py-kw">print</span>(<span class="py-str">"我今年"</span>, <span class="py-num">18</span>, <span class="py-str">"歲了"</span>)',
+  op:['我今年18歲了','我今年 18 歲了','"我今年" 18 "歲了"','出錯'], cr:1,
+  ex:'用逗號分隔文字和數字，print() 會自動在中間加空格。<br><strong>我今年 18 歲了</strong>（文字和數字中間各有空格）',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"我今年"</span>, <span class="py-num">18</span>, <span class="py-str">"歲了"</span>)  <span class="py-cmt"># → 我今年 18 歲了</span>' },
+
+{ id:126, sg:1, tp:'fill', bg:'✏️ 填空題',
+  tx:'括號裡填什麼，讓程式顯示數字 2025？（不要加引號）',
+  tm:'<span class="py-kw">print</span>( <span style="color:#D4882A;font-weight:700">___</span> )',
+  ph:'2025',
+  cr:['2025'],
+  ex:'顯示<strong>數字</strong>不需要引號，直接寫數字就好。<br>print(2025) 顯示 2025。<br>如果加了引號 print("2025")，顯示的是文字"2025"，看起來一樣，但其實不同！',
+  cd:'<span class="py-kw">print</span>(<span class="py-num">2025</span>)    <span class="py-cmt"># → 2025（數字）</span><br><span class="py-kw">print</span>(<span class="py-str">"2025"</span>)  <span class="py-cmt"># → 2025（文字，看起來一樣）</span>' },
+
+{ id:127, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'print("你好") 輸出的是「你好」還是「"你好"」（帶引號）？',
+  op:['帶引號：「"你好"」','不帶引號：「你好」','兩個都有','看電腦決定'], cr:1,
+  ex:'print() 輸出時，引號<strong>不會出現</strong>。<br>引號是給 Python 看的標記，輸出時會消失，只留下裡面的文字。<br>所以顯示的是 <strong>你好</strong>（乾乾淨淨，沒有引號）。',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"你好"</span>)  <span class="py-cmt"># → 你好（沒有引號）</span>' },
+
+{ id:128, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'想讓程式顯示數字 25，下面哪些方法是正確的？',
+  op:['只有 print(25) 正確','只有 print("25") 正確','print(25) 和 print("25") 都可以顯示 25','兩個都會出錯'], cr:2,
+  ex:'兩個都能讓畫面<strong>看起來</strong>顯示 25：<br>• print(25) → 數字 25<br>• print("25") → 文字 "25"<br>眼睛看到的結果一樣，但一個是數字可以做計算，一個是文字不行。',
+  cd:'<span class="py-kw">print</span>(<span class="py-num">25</span>)    <span class="py-cmt"># → 25（數字，可以算）</span><br><span class="py-kw">print</span>(<span class="py-str">"25"</span>)  <span class="py-cmt"># → 25（文字，看起來一樣）</span>' },
+
+{ id:129, sg:1, tp:'mcq', bg:'📋 單選題',
+  tx:'同一個程式裡，最多可以用幾個 print()？',
+  op:['最多 10 個','最多 100 個','只能用 1 個','沒有限制，想用幾個就幾個'], cr:3,
+  ex:'print() 可以用<strong>無限次</strong>！<br>每個 print() 各自輸出一行，程式從上到下依序執行。',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"第一行"</span>)<br><span class="py-kw">print</span>(<span class="py-str">"第二行"</span>)<br><span class="py-kw">print</span>(<span class="py-str">"第三行"</span>)<br><span class="py-cmt"># 想加幾行就加幾行！</span>' },
+
+{ id:130, sg:1, tp:'write', bg:'⌨️ 寫一行 Python',
+  tx:'請寫一行 Python，讓程式顯示「今天是美好的一天！」',
+  ph:'在這裡寫程式碼...',
+  cr:['print("今天是美好的一天！")',"print('今天是美好的一天！')"], tt:'今天是美好的一天！',
+  ex:'<strong>print("今天是美好的一天！")</strong>。<br>只要記得：print + 括號 + 引號包住文字，就成功了！',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"今天是美好的一天！"</span>)  <span class="py-cmt"># → 今天是美好的一天！</span>' },
+
+/* ── Stage 2 補充題 Q213–Q230 ── */
+{ id:213, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面程式，會顯示什麼？',
+  cb:'x = <span class="py-num">5</span><br>y = <span class="py-num">3</span><br><span class="py-kw">print</span>(x + y)',
+  op:['x + y','8','53','出錯'], cr:1,
+  ex:'x = 5，y = 3，都是數字，所以 x + y = <strong>8</strong>（數學加法）。<br>把兩個變數相加，就是把裡面的數字相加。',
+  cd:'x = <span class="py-num">5</span><br>y = <span class="py-num">3</span><br><span class="py-kw">print</span>(x + y)  <span class="py-cmt"># → 8</span>' },
+
+{ id:214, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'str(42) 的作用是？',
+  op:['刪除數字 42','把數字 42 轉成文字 "42"','計算 42 的大小','輸出 42'], cr:1,
+  ex:'<strong>str()</strong> 把數字（或其他型別）轉成<strong>字串（文字）</strong>。<br>str(42) → "42"（文字）<br>為什麼要轉？例如要和文字拼接：<br>"我今年" + str(18) + "歲" → 我今年18歲',
+  cd:'age = <span class="py-num">18</span><br><span class="py-kw">print</span>(<span class="py-str">"我今年"</span> + <span class="py-kw">str</span>(age) + <span class="py-str">"歲"</span>)  <span class="py-cmt"># → 我今年18歲</span>' },
+
+{ id:215, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'int("5") 的結果是？',
+  op:['"5"（文字）','5（數字）','55','出錯'], cr:1,
+  ex:'<strong>int()</strong> 把文字轉成<strong>整數（數字）</strong>。<br>int("5") → 5（數字，可以做計算）<br>int("5") + 3 → 8 ✅<br>"5" + 3 → 出錯 ❌（不能把文字和數字直接相加）',
+  cd:'<span class="py-kw">print</span>(<span class="py-kw">int</span>(<span class="py-str">"5"</span>) + <span class="py-num">3</span>)  <span class="py-cmt"># → 8</span><br><span class="py-kw">print</span>(<span class="py-kw">int</span>(<span class="py-str">"10"</span>) * <span class="py-num">2</span>) <span class="py-cmt"># → 20</span>' },
+
+{ id:216, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'a = "hello"，print(len(a)) 會顯示什麼？',
+  ht:'💡 len() 計算字串有幾個字元',
+  op:['"hello"','4','5','出錯'], cr:2,
+  ex:'len() 計算字串的長度（幾個字元）。<br>"hello" 有 h-e-l-l-o 共 <strong>5</strong> 個字母，所以 len("hello") = 5。<br>len(a) 就是 len("hello")。',
+  cd:'a = <span class="py-str">"hello"</span><br><span class="py-kw">print</span>(<span class="py-kw">len</span>(a))  <span class="py-cmt"># → 5</span>' },
+
+{ id:217, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'下面哪個變數名稱是正確的？',
+  ht:'💡 規則：只能用字母、數字、底線，不能數字開頭，不能有空格',
+  op:['2score','my-score','my score','my_score2'], cr:3,
+  ex:'<strong>my_score2</strong> 是正確的！<br>• 2score ❌ 數字開頭<br>• my-score ❌ 有減號（不允許符號）<br>• my score ❌ 有空格<br>• my_score2 ✅ 字母 + 底線 + 數字，完全沒問題',
+  cd:'my_score2 = <span class="py-num">95</span>  <span class="py-cmt"># ✅ 正確</span><br>score1 = <span class="py-num">80</span>     <span class="py-cmt"># ✅ 也對</span>' },
+
+{ id:218, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'"hello".upper() 的結果是什麼？',
+  ht:'💡 .upper() 是字串的方法，把字母全部變大寫',
+  op:['"hello"','"HELLO"','"Hello"','出錯'], cr:1,
+  ex:'<strong>.upper()</strong> 把字串裡所有字母轉成<strong>大寫</strong>。<br>"hello".upper() → <strong>"HELLO"</strong>',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"hello"</span>.upper())  <span class="py-cmt"># → HELLO</span><br><span class="py-kw">print</span>(<span class="py-str">"world"</span>.upper())  <span class="py-cmt"># → WORLD</span>' },
+
+{ id:219, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'"WORLD".lower() 的結果是什麼？',
+  op:['"WORLD"','"world"','"World"','出錯'], cr:1,
+  ex:'<strong>.lower()</strong> 把字串裡所有字母轉成<strong>小寫</strong>。<br>"WORLD".lower() → <strong>"world"</strong>',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"WORLD"</span>.lower())  <span class="py-cmt"># → world</span><br><span class="py-kw">print</span>(<span class="py-str">"HELLO"</span>.lower())  <span class="py-cmt"># → hello</span>' },
+
+{ id:220, sg:2, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓程式顯示「你好，小華」，空格填什麼？',
+  tm:'name = <span class="py-str">"小華"</span><br><span class="py-kw">print</span>(<span class="py-str">"你好，"</span> + <span style="color:#D4882A;font-weight:700">___</span>)',
+  ph:'name',
+  cr:['name'],
+  ex:'<strong>name</strong> 是變數名稱，不要加引號！<br>加了引號 "name" 就變成文字 "name" 了，會顯示「你好，name」。<br>不加引號 name 才是變數，顯示「你好，小華」。',
+  cd:'name = <span class="py-str">"小華"</span><br><span class="py-kw">print</span>(<span class="py-str">"你好，"</span> + name)  <span class="py-cmt"># → 你好，小華</span>' },
+
+{ id:221, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面程式，會顯示什麼？',
+  cb:'x = <span class="py-num">10</span><br>x = x + <span class="py-num">5</span><br><span class="py-kw">print</span>(x)',
+  op:['10','5','15','x + 5'], cr:2,
+  ex:'第二行 x = x + 5 意思是：<br>把 x 原來的值（10）加上 5，再存回 x。<br>所以 x 變成 <strong>15</strong>。<br>這是更新變數值的常見寫法！',
+  cd:'x = <span class="py-num">10</span><br>x = x + <span class="py-num">5</span>   <span class="py-cmt"># x 從 10 變成 15</span><br><span class="py-kw">print</span>(x)       <span class="py-cmt"># → 15</span>' },
+
+{ id:222, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'"abc" * 3 的結果是？',
+  ht:'💡 字串 * 數字 = 重複那個字串幾次',
+  op:['abc3','abc abc abc','abcabcabc','出錯'], cr:2,
+  ex:'字串乘以數字，會<strong>重複</strong>該字串那麼多次（中間不加空格）。<br>"abc" * 3 → <strong>"abcabcabc"</strong>',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"abc"</span> * <span class="py-num">3</span>)   <span class="py-cmt"># → abcabcabc</span><br><span class="py-kw">print</span>(<span class="py-str">"哈"</span> * <span class="py-num">5</span>)    <span class="py-cmt"># → 哈哈哈哈哈</span>' },
+
+{ id:223, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'type(42) 的結果是？',
+  ht:'💡 type() 可以查看資料的型別',
+  op:['int','str','float','"42"'], cr:0,
+  ex:'<strong>type()</strong> 告訴你資料的型別。<br>42 是整數，所以 type(42) → <strong>int</strong>（integer 的縮寫）。',
+  cd:'<span class="py-kw">print</span>(<span class="py-kw">type</span>(<span class="py-num">42</span>))       <span class="py-cmt"># → &lt;class \'int\'&gt;</span><br><span class="py-kw">print</span>(<span class="py-kw">type</span>(<span class="py-str">"hello"</span>))  <span class="py-cmt"># → &lt;class \'str\'&gt;</span>' },
+
+{ id:224, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'type(3.14) 的結果是？',
+  ht:'💡 3.14 是小數（浮點數）',
+  op:['int','str','float','number'], cr:2,
+  ex:'3.14 是小數，Python 叫做「<strong>浮點數（float）</strong>」。<br>整數 (int) → 42<br>浮點數 (float) → 3.14<br>字串 (str) → "hello"',
+  cd:'<span class="py-kw">print</span>(<span class="py-kw">type</span>(<span class="py-num">3.14</span>))  <span class="py-cmt"># → &lt;class \'float\'&gt;</span><br><span class="py-kw">print</span>(<span class="py-kw">type</span>(<span class="py-num">100</span>))   <span class="py-cmt"># → &lt;class \'int\'&gt;</span>' },
+
+{ id:225, sg:2, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓 score 儲存數字 95（不是文字），等號右邊填什麼？',
+  tm:'score = <span style="color:#D4882A;font-weight:700">___</span>',
+  ph:'95',
+  cr:['95'],
+  ex:'儲存數字不需要引號，直接寫 <strong>95</strong> 就好。<br>score = 95 → 儲存數字（可以加減）<br>score = "95" → 儲存文字（不能做數學）',
+  cd:'score = <span class="py-num">95</span><br><span class="py-kw">print</span>(score)       <span class="py-cmt"># → 95</span><br><span class="py-kw">print</span>(score + <span class="py-num">5</span>)  <span class="py-cmt"># → 100</span>' },
+
+{ id:226, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面程式，會顯示什麼？',
+  cb:'city = <span class="py-str">"台北"</span><br><span class="py-kw">print</span>(<span class="py-str">"我住在"</span> + city)',
+  op:['我住在city','我住在台北','我住在 + city','出錯'], cr:1,
+  ex:'"我住在" + city → "我住在" + "台北" → <strong>我住在台北</strong><br>city 是變數，不加引號的話 Python 會去找它的值（"台北"），然後拼接起來。',
+  cd:'city = <span class="py-str">"台北"</span><br><span class="py-kw">print</span>(<span class="py-str">"我住在"</span> + city)  <span class="py-cmt"># → 我住在台北</span>' },
+
+{ id:227, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'x = 3; y = x; print(y) 會顯示什麼？',
+  op:['x','3','y','出錯'], cr:1,
+  ex:'y = x 意思是：把 x 的值複製一份給 y。<br>x = 3，所以 y 也變成 <strong>3</strong>。<br>print(y) → 3',
+  cd:'x = <span class="py-num">3</span><br>y = x   <span class="py-cmt"># y 複製 x 的值，y = 3</span><br><span class="py-kw">print</span>(y)  <span class="py-cmt"># → 3</span>' },
+
+{ id:228, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'要把文字 "123" 轉成數字 123，應該用哪個函式？',
+  op:['str()','text()','int()','num()'], cr:2,
+  ex:'<strong>int()</strong> 可以把文字型的數字轉成真正的整數。<br>int("123") → 123（數字，可以計算）<br>這在處理使用者輸入時非常常用！',
+  cd:'<span class="py-kw">print</span>(<span class="py-kw">int</span>(<span class="py-str">"123"</span>) + <span class="py-num">1</span>)  <span class="py-cmt"># → 124</span>' },
+
+{ id:229, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'x = 5，print(x, "歲") 會顯示什麼？',
+  op:['x歲','5歲','5 歲','出錯'], cr:2,
+  ex:'用逗號把數字變數和文字放在一起，print 會自動在中間加空格。<br>print(5, "歲") → <strong>5 歲</strong>（有空格）',
+  cd:'x = <span class="py-num">5</span><br><span class="py-kw">print</span>(x, <span class="py-str">"歲"</span>)   <span class="py-cmt"># → 5 歲</span><br><span class="py-kw">print</span>(<span class="py-num">18</span>, <span class="py-str">"歲了"</span>)  <span class="py-cmt"># → 18 歲了</span>' },
+
+{ id:230, sg:2, tp:'mcq', bg:'📋 單選題',
+  tx:'name = "小明"，print(len(name)) 會顯示什麼？',
+  ht:'💡 len() 計算字元數，一個中文字算 1 個字元',
+  op:['name','小明','2','4'], cr:2,
+  ex:'"小明" 有兩個中文字：「小」和「明」。<br>len("小明") = <strong>2</strong>。<br>一個中文字在 Python 裡算 1 個字元。',
+  cd:'name = <span class="py-str">"小明"</span><br><span class="py-kw">print</span>(<span class="py-kw">len</span>(name))    <span class="py-cmt"># → 2</span><br><span class="py-kw">print</span>(<span class="py-kw">len</span>(<span class="py-str">"你好世界"</span>))  <span class="py-cmt"># → 4</span>' },
+
+/* ── Stage 3 補充題 Q313–Q330 ── */
+{ id:313, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'name = input("名字：")，這行執行後 name 裡面存的是什麼型別？',
+  op:['數字（int）','文字（str）','小數（float）','不知道，要看使用者輸入'], cr:1,
+  ex:'input() 無論使用者輸入什麼，<strong>永遠回傳字串（str）</strong>。<br>就算使用者輸入 123，name 裡面也是文字 "123"，不是數字。',
+  cd:'name = <span class="py-kw">input</span>(<span class="py-str">"名字："</span>)<br><span class="py-kw">print</span>(<span class="py-kw">type</span>(name))  <span class="py-cmt"># → &lt;class \'str\'&gt;</span>' },
+
+{ id:314, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'執行 input("請輸入：") 後，程式會做什麼？',
+  op:['立刻繼續執行下一行','等待使用者輸入，按 Enter 後才繼續','顯示 "請輸入：" 然後跳過','出錯'], cr:1,
+  ex:'input() 會讓程式<strong>暫停</strong>，等使用者輸入文字並按 Enter。<br>使用者輸入完按 Enter 後，程式才繼續執行下一行。',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"開始"</span>)<br>name = <span class="py-kw">input</span>(<span class="py-str">"名字："</span>)  <span class="py-cmt"># 這裡等待</span><br><span class="py-kw">print</span>(<span class="py-str">"結束"</span>)             <span class="py-cmt"># 輸入後才執行</span>' },
+
+{ id:315, sg:3, tp:'fill', bg:'✏️ 填空題',
+  tx:'空格填什麼函式名稱，讓程式詢問使用者最喜歡的顏色？',
+  tm:'color = <span style="color:#D4882A;font-weight:700">___</span>(<span class="py-str">"你最喜歡的顏色？"</span>)',
+  ph:'input',
+  cr:['input'],
+  ex:'<strong>input()</strong> 是取得使用者輸入的函式。<br>括號裡的字串是提示訊息，告訴使用者要輸入什麼。',
+  cd:'color = <span class="py-kw">input</span>(<span class="py-str">"你最喜歡的顏色？"</span>)<br><span class="py-kw">print</span>(<span class="py-str">"你喜歡"</span> + color)' },
+
+{ id:316, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者輸入 "3"，age = int(input()) 之後，age 是什麼型別？',
+  op:['str（文字）','int（整數）','float（小數）','看情況'], cr:1,
+  ex:'input() 原本回傳 str，但包在 <strong>int()</strong> 裡面就轉成了整數。<br>int(input()) → 先取得輸入（str），再轉成 int → 最終是 <strong>int</strong>。',
+  cd:'age = <span class="py-kw">int</span>(<span class="py-kw">input</span>(<span class="py-str">"幾歲？"</span>))<br><span class="py-kw">print</span>(<span class="py-kw">type</span>(age))  <span class="py-cmt"># → &lt;class \'int\'&gt;</span>' },
+
+{ id:317, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者輸入 5，下面程式會顯示什麼？',
+  cb:'num = <span class="py-kw">int</span>(<span class="py-kw">input</span>(<span class="py-str">"數字："</span>))<br><span class="py-kw">print</span>(num * <span class="py-num">2</span>)',
+  op:['5','52','10','出錯'], cr:2,
+  ex:'num = int(input()) → 使用者輸入 5，int("5") = 5（數字）。<br>num * 2 = 5 * 2 = <strong>10</strong>。',
+  cd:'num = <span class="py-kw">int</span>(<span class="py-kw">input</span>(<span class="py-str">"數字："</span>))  <span class="py-cmt"># 輸入 5</span><br><span class="py-kw">print</span>(num * <span class="py-num">2</span>)              <span class="py-cmt"># → 10</span>' },
+
+{ id:318, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者輸入 "apple"，下面程式會顯示什麼？',
+  cb:'fruit = <span class="py-kw">input</span>(<span class="py-str">"水果："</span>)<br><span class="py-kw">print</span>(<span class="py-str">"你說的是："</span> + fruit.upper())',
+  op:['你說的是：apple','你說的是：APPLE','你說的是：fruit','出錯'], cr:1,
+  ex:'fruit = "apple"（使用者輸入）<br>.upper() 把字母全轉大寫 → "APPLE"<br>所以顯示 <strong>你說的是：APPLE</strong>',
+  cd:'fruit = <span class="py-kw">input</span>(<span class="py-str">"水果："</span>)  <span class="py-cmt"># 輸入：apple</span><br><span class="py-kw">print</span>(fruit.upper())   <span class="py-cmt"># → APPLE</span>' },
+
+{ id:319, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'程式裡有兩個 input()，使用者需要輸入幾次才能完成？',
+  cb:'a = <span class="py-kw">input</span>(<span class="py-str">"第一個："</span>)<br>b = <span class="py-kw">input</span>(<span class="py-str">"第二個："</span>)',
+  op:['1 次','2 次','3 次','不確定'], cr:1,
+  ex:'每個 input() 等一次輸入，所以兩個 input() = 使用者要輸入 <strong>2 次</strong>。<br>程式依序執行：先等第一個，再等第二個。',
+  cd:'a = <span class="py-kw">input</span>(<span class="py-str">"第一個："</span>)  <span class="py-cmt"># 第 1 次等待</span><br>b = <span class="py-kw">input</span>(<span class="py-str">"第二個："</span>)  <span class="py-cmt"># 第 2 次等待</span>' },
+
+{ id:320, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者依序輸入 "hello" 和 "world"，下面程式會顯示什麼？',
+  cb:'a = <span class="py-kw">input</span>()<br>b = <span class="py-kw">input</span>()<br><span class="py-kw">print</span>(a + b)',
+  op:['hello world','helloworld','hello + world','出錯'], cr:1,
+  ex:'a = "hello"，b = "world"（都是字串）。<br>字串的 + 是拼接（沒有空格）：<br>"hello" + "world" → <strong>helloworld</strong>',
+  cd:'a = <span class="py-kw">input</span>()  <span class="py-cmt"># 輸入：hello</span><br>b = <span class="py-kw">input</span>()  <span class="py-cmt"># 輸入：world</span><br><span class="py-kw">print</span>(a + b)  <span class="py-cmt"># → helloworld</span>' },
+
+{ id:321, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者依序輸入 3 和 4，下面程式會顯示什麼？',
+  cb:'a = <span class="py-kw">int</span>(<span class="py-kw">input</span>())<br>b = <span class="py-kw">int</span>(<span class="py-kw">input</span>())<br><span class="py-kw">print</span>(a + b)',
+  op:['34','7','a + b','出錯'], cr:1,
+  ex:'a = int(input()) → a = 3（數字）<br>b = int(input()) → b = 4（數字）<br>3 + 4 = <strong>7</strong>（數字加法，不是字串拼接）',
+  cd:'a = <span class="py-kw">int</span>(<span class="py-kw">input</span>())  <span class="py-cmt"># 輸入 3 → a = 3</span><br>b = <span class="py-kw">int</span>(<span class="py-kw">input</span>())  <span class="py-cmt"># 輸入 4 → b = 4</span><br><span class="py-kw">print</span>(a + b)          <span class="py-cmt"># → 7</span>' },
+
+{ id:322, sg:3, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓程式把輸入的數字轉成小數（float），空格填什麼函式名稱？',
+  tm:'price = <span style="color:#D4882A;font-weight:700">___</span>(<span class="py-kw">input</span>(<span class="py-str">"價格："</span>))',
+  ph:'float',
+  cr:['float'],
+  ex:'<strong>float()</strong> 把字串轉成小數（浮點數）。<br>float("9.5") → 9.5（小數，可以計算）<br>int() 只能轉整數，float() 可以轉小數！',
+  cd:'price = <span class="py-kw">float</span>(<span class="py-kw">input</span>(<span class="py-str">"價格："</span>))<br><span class="py-kw">print</span>(price * <span class="py-num">2</span>)  <span class="py-cmt"># 輸入 9.5 → 19.0</span>' },
+
+{ id:323, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'input() 執行時，程式是「暫停等待」還是「繼續往下跑」？',
+  op:['繼續往下執行','暫停等使用者輸入','兩個同時進行','看電腦速度'], cr:1,
+  ex:'input() 一定會<strong>暫停</strong>程式，等使用者輸入完並按 Enter 後，才繼續下一行。<br>這就是「互動式程式」的運作方式。',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"準備輸入"</span>)  <span class="py-cmt"># 先顯示</span><br>name = <span class="py-kw">input</span>()     <span class="py-cmt"># 暫停等輸入</span><br><span class="py-kw">print</span>(name)        <span class="py-cmt"># 輸入後才執行</span>' },
+
+{ id:324, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'如果沒有把 input() 的結果存到變數，會怎樣？',
+  op:['輸入的內容自動存到電腦','輸入的內容消失了，沒辦法再用','程式會出錯','輸入完自動 print 出來'], cr:1,
+  ex:'如果不存到變數，使用者輸入的內容會直接<strong>消失</strong>，你沒辦法在後面用它。<br>一定要 name = input() 這樣才能把輸入保存下來！',
+  cd:'<span class="py-kw">input</span>(<span class="py-str">"輸入什麼都沒用："</span>)  <span class="py-cmt"># 輸入了但沒儲存</span><br>name = <span class="py-kw">input</span>(<span class="py-str">"存起來："</span>)  <span class="py-cmt"># ✅ 這樣才保留</span>' },
+
+{ id:325, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者輸入 4，下面程式會顯示什麼？',
+  cb:'n = <span class="py-kw">int</span>(<span class="py-kw">input</span>(<span class="py-str">"數字："</span>))<br><span class="py-kw">print</span>(n + n)',
+  op:['44','nn','8','n + n'], cr:2,
+  ex:'n = int(input()) → n = 4（數字）<br>n + n = 4 + 4 = <strong>8</strong>',
+  cd:'n = <span class="py-kw">int</span>(<span class="py-kw">input</span>(<span class="py-str">"數字："</span>))  <span class="py-cmt"># 輸入 4</span><br><span class="py-kw">print</span>(n + n)              <span class="py-cmt"># → 8</span>' },
+
+{ id:326, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'name = input().strip() 中的 .strip() 有什麼作用？',
+  op:['把輸入變成大寫','去掉輸入頭尾的多餘空格','把輸入轉成數字','不知道，出錯了'], cr:1,
+  ex:'<strong>.strip()</strong> 去掉字串頭和尾的空白（空格、換行等）。<br>如果使用者不小心在前後多打了空格，.strip() 幫你清乾淨！',
+  cd:'name = <span class="py-kw">input</span>().strip()<br><span class="py-cmt"># 使用者輸入 "  小明  " → name = "小明"</span>' },
+
+{ id:327, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者輸入 "20"，下面程式會顯示什麼？',
+  cb:'age = <span class="py-kw">input</span>(<span class="py-str">"幾歲？"</span>)<br><span class="py-kw">print</span>(<span class="py-str">"明年"</span> + <span class="py-kw">str</span>(<span class="py-kw">int</span>(age) + <span class="py-num">1</span>) + <span class="py-str">"歲"</span>)',
+  op:['明年20歲','明年21歲','明年201歲','出錯'], cr:1,
+  ex:'int(age) 把 "20" 轉成數字 20。<br>20 + 1 = 21。<br>str(21) 再轉回文字 "21"。<br>"明年" + "21" + "歲" → <strong>明年21歲</strong>',
+  cd:'age = <span class="py-kw">input</span>(<span class="py-str">"幾歲？"</span>)  <span class="py-cmt"># 輸入 "20"</span><br><span class="py-kw">print</span>(<span class="py-str">"明年"</span> + <span class="py-kw">str</span>(<span class="py-kw">int</span>(age)+<span class="py-num">1</span>) + <span class="py-str">"歲"</span>)  <span class="py-cmt"># → 明年21歲</span>' },
+
+{ id:328, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'input() 可以不加提示文字，直接寫 input() 嗎？',
+  op:['不行，一定要有提示文字','可以，但畫面不會顯示提示','可以，預設顯示「請輸入：」','不行，這樣會出錯'], cr:1,
+  ex:'input() 括號裡可以什麼都不放。<br>這樣使用者面對的是空白輸入框，不知道要輸入什麼，<br>所以通常還是建議加提示文字比較友善！',
+  cd:'name = <span class="py-kw">input</span>()            <span class="py-cmt"># 沒提示，可以運作但不友善</span><br>name = <span class="py-kw">input</span>(<span class="py-str">"名字："</span>)  <span class="py-cmt"># ✅ 有提示，比較清楚</span>' },
+
+{ id:329, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者輸入名字後，下面程式會顯示什麼長度？',
+  cb:'name = <span class="py-kw">input</span>(<span class="py-str">"名字："</span>)<br><span class="py-kw">print</span>(<span class="py-kw">len</span>(name))',
+  op:['永遠是 0','永遠是 5','使用者輸入幾個字就顯示幾','出錯'], cr:2,
+  ex:'len(name) 計算 name 裡有幾個字元。<br>使用者輸入多少字，len() 就回傳多少。<br>輸入「小明」→ len = 2；輸入「Hello」→ len = 5。',
+  cd:'name = <span class="py-kw">input</span>(<span class="py-str">"名字："</span>)     <span class="py-cmt"># 輸入：小明</span><br><span class="py-kw">print</span>(<span class="py-kw">len</span>(name))  <span class="py-cmt"># → 2</span>' },
+
+{ id:330, sg:3, tp:'mcq', bg:'📋 單選題',
+  tx:'使用者依序輸入「小明」和「20」，下面程式會顯示什麼？',
+  cb:'name = <span class="py-kw">input</span>(<span class="py-str">"名字："</span>)<br>age = <span class="py-kw">int</span>(<span class="py-kw">input</span>(<span class="py-str">"年齡："</span>))<br><span class="py-kw">print</span>(name + <span class="py-str">"今年"</span> + <span class="py-kw">str</span>(age) + <span class="py-str">"歲"</span>)',
+  op:['小明今年20歲','name今年age歲','小明今年age歲','出錯'], cr:0,
+  ex:'name = "小明"，age = 20（數字）。<br>str(age) 把 20 轉成 "20"。<br>"小明" + "今年" + "20" + "歲" → <strong>小明今年20歲</strong>',
+  cd:'<span class="py-cmt"># 輸入：小明 → 20</span><br><span class="py-cmt"># 輸出：小明今年20歲</span>' },
+
+/* ── Stage 4 補充題 Q413–Q430 ── */
+{ id:413, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'if True: print("yes") 會顯示什麼？',
+  ht:'💡 True 就是「成立」、「對的」的意思',
+  op:['什麼都不顯示','yes','True','出錯'], cr:1,
+  ex:'<strong>True</strong> 代表「條件成立」。<br>if True: 就等於條件一定成立，所以一定執行裡面的程式碼，顯示 <strong>yes</strong>。',
+  cd:'<span class="py-kw">if</span> <span class="py-kw">True</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"yes"</span>)  <span class="py-cmt"># → yes（一定執行）</span>' },
+
+{ id:414, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'if False: print("no") 會顯示什麼？',
+  op:['no','False','什麼都不顯示','出錯'], cr:2,
+  ex:'<strong>False</strong> 代表「條件不成立」。<br>if False: 就等於條件一定不成立，所以裡面的程式碼<strong>永遠不執行</strong>，什麼都不顯示。',
+  cd:'<span class="py-kw">if</span> <span class="py-kw">False</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"no"</span>)  <span class="py-cmt"># 永遠不執行</span>' },
+
+{ id:415, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'「!=」這個符號是什麼意思？',
+  op:['等於','大於','不等於','小於等於'], cr:2,
+  ex:'<strong>!=</strong> 是「<strong>不等於</strong>」的意思。<br>5 != 3 → True（5 不等於 3，對）<br>5 != 5 → False（5 不等於 5？不對，5 就是等於 5）',
+  cd:'<span class="py-kw">print</span>(<span class="py-num">5</span> != <span class="py-num">3</span>)  <span class="py-cmt"># → True</span><br><span class="py-kw">print</span>(<span class="py-num">5</span> != <span class="py-num">5</span>)  <span class="py-cmt"># → False</span>' },
+
+{ id:416, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'x = 7，if x != 5: print("不是5") 會顯示什麼？',
+  op:['不是5','什麼都不顯示','5','出錯'], cr:0,
+  ex:'x = 7，7 != 5 是 True（7 確實不等於 5）。<br>條件成立，執行 print，顯示 <strong>不是5</strong>。',
+  cd:'x = <span class="py-num">7</span><br><span class="py-kw">if</span> x != <span class="py-num">5</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"不是5"</span>)  <span class="py-cmt"># → 不是5</span>' },
+
+{ id:417, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'「and」運算符的意思是？',
+  op:['其中一個條件成立就好','兩個條件都要成立，缺一不可','兩個條件都不成立','隨便一個'] ,cr:1,
+  ex:'<strong>and</strong> = 「而且」。兩個條件<strong>都</strong>要 True，整體才是 True。<br>True and True → True<br>True and False → False（有一個不成立就不行）',
+  cd:'x = <span class="py-num">8</span><br><span class="py-kw">if</span> x > <span class="py-num">5</span> <span class="py-kw">and</span> x < <span class="py-num">10</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"在5到10之間"</span>)  <span class="py-cmt"># → 在5到10之間</span>' },
+
+{ id:418, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'「or」運算符的意思是？',
+  op:['兩個都要成立','其中一個成立就夠了','兩個都不能成立','和 and 一樣'], cr:1,
+  ex:'<strong>or</strong> = 「或者」。只要其中一個是 True，整體就是 True。<br>True or False → True<br>False or False → False（兩個都不成立才是 False）',
+  cd:'x = <span class="py-num">12</span><br><span class="py-kw">if</span> x > <span class="py-num">10</span> <span class="py-kw">or</span> x < <span class="py-num">0</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"超出範圍"</span>)  <span class="py-cmt"># → 超出範圍</span>' },
+
+{ id:419, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'x = 8，if x > 5 and x < 10: print("是") 會顯示什麼？',
+  op:['是','什麼都不顯示','and','出錯'], cr:0,
+  ex:'x = 8<br>x > 5 → True（8 > 5）<br>x < 10 → True（8 < 10）<br>True and True → True，所以顯示 <strong>是</strong>。',
+  cd:'x = <span class="py-num">8</span><br><span class="py-kw">if</span> x > <span class="py-num">5</span> <span class="py-kw">and</span> x < <span class="py-num">10</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"是"</span>)  <span class="py-cmt"># → 是</span>' },
+
+{ id:420, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'x = 2，if x > 5 and x < 10: print("是") 會顯示什麼？',
+  op:['是','什麼都不顯示','False','出錯'], cr:1,
+  ex:'x = 2<br>x > 5 → False（2 沒有大於 5）<br>and 的規則：只要有一個 False，整體就是 False。<br>所以條件不成立，什麼都不顯示。',
+  cd:'x = <span class="py-num">2</span><br><span class="py-kw">if</span> x > <span class="py-num">5</span> <span class="py-kw">and</span> x < <span class="py-num">10</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"是"</span>)  <span class="py-cmt"># 2 不大於 5，不執行</span>' },
+
+{ id:421, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'x = 12，if x > 10 or x < 0: print("是") 會顯示什麼？',
+  op:['是','什麼都不顯示','True','出錯'], cr:0,
+  ex:'x = 12<br>x > 10 → True（12 > 10）<br>or 的規則：只要有一個 True，整體就是 True！<br>所以顯示 <strong>是</strong>。',
+  cd:'x = <span class="py-num">12</span><br><span class="py-kw">if</span> x > <span class="py-num">10</span> <span class="py-kw">or</span> x < <span class="py-num">0</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"是"</span>)  <span class="py-cmt"># → 是</span>' },
+
+{ id:422, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'"小明" == "小明" 的結果是？',
+  op:['True','False','小明','出錯'], cr:0,
+  ex:'<strong>==</strong> 比較兩邊是否相等。<br>"小明" 和 "小明" 完全一樣，所以結果是 <strong>True</strong>。<br>字串的比較也用 == 喔！',
+  cd:'<span class="py-kw">print</span>(<span class="py-str">"小明"</span> == <span class="py-str">"小明"</span>)  <span class="py-cmt"># → True</span><br><span class="py-kw">print</span>(<span class="py-str">"小明"</span> == <span class="py-str">"小華"</span>)  <span class="py-cmt"># → False</span>' },
+
+{ id:423, sg:4, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓 if 判斷 name 是否等於 "小明"，空格填什麼？',
+  tm:'<span class="py-kw">if</span> name <span style="color:#D4882A;font-weight:700">___</span> <span class="py-str">"小明"</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"你好，小明！"</span>)',
+  ph:'==',
+  cr:['=='],
+  ex:'判斷是否相等用 <strong>==</strong>（兩個等號）。<br>一個等號 = 是「賦值（存進去）」，兩個等號 == 是「比較是否相等」。<br>初學者很容易搞混，要特別注意！',
+  cd:'name = <span class="py-str">"小明"</span><br><span class="py-kw">if</span> name == <span class="py-str">"小明"</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"你好，小明！"</span>)  <span class="py-cmt"># → 你好，小明！</span>' },
+
+{ id:424, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'score = 75，執行下面程式，會顯示什麼？',
+  cb:'<span class="py-kw">if</span> score >= <span class="py-num">60</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"及格"</span>)<br><span class="py-kw">else</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"不及格"</span>)',
+  op:['及格','不及格','75','什麼都不顯示'], cr:0,
+  ex:'75 >= 60 → True，所以執行 if 的部分，顯示 <strong>及格</strong>。<br>else 的部分被跳過。',
+  cd:'score = <span class="py-num">75</span><br><span class="py-kw">if</span> score >= <span class="py-num">60</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"及格"</span>)     <span class="py-cmt"># → 及格</span>' },
+
+{ id:425, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'not True 的結果是？',
+  op:['True','False','not','出錯'], cr:1,
+  ex:'<strong>not</strong> 是「反轉」的意思。<br>not True → <strong>False</strong><br>not False → <strong>True</strong><br>就像「不是對的」= 「錯的」。',
+  cd:'<span class="py-kw">print</span>(<span class="py-kw">not</span> <span class="py-kw">True</span>)   <span class="py-cmt"># → False</span><br><span class="py-kw">print</span>(<span class="py-kw">not</span> <span class="py-kw">False</span>)  <span class="py-cmt"># → True</span>' },
+
+{ id:426, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'not False 的結果是？',
+  op:['True','False','not','出錯'], cr:0,
+  ex:'not False → <strong>True</strong>。<br>「not（不是）False（假的）」= 「不是假的」= 真的！',
+  cd:'<span class="py-kw">x</span> = <span class="py-kw">False</span><br><span class="py-kw">if</span> <span class="py-kw">not</span> x:<br>    <span class="py-kw">print</span>(<span class="py-str">"x 是 False"</span>)  <span class="py-cmt"># → x 是 False</span>' },
+
+{ id:427, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'a = 3，b = 5，執行下面程式，會顯示什麼？',
+  cb:'<span class="py-kw">if</span> a < b:<br>    <span class="py-kw">print</span>(<span class="py-str">"a 比較小"</span>)<br><span class="py-kw">else</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"b 比較小"</span>)',
+  op:['a 比較小','b 比較小','a 和 b 一樣','出錯'], cr:0,
+  ex:'a = 3，b = 5，3 < 5 → True，所以執行 if，顯示 <strong>a 比較小</strong>。',
+  cd:'a = <span class="py-num">3</span>; b = <span class="py-num">5</span><br><span class="py-kw">if</span> a < b:<br>    <span class="py-kw">print</span>(<span class="py-str">"a 比較小"</span>)  <span class="py-cmt"># → a 比較小</span>' },
+
+{ id:428, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'score = 85，執行下面程式，會顯示什麼？',
+  cb:'<span class="py-kw">if</span> score >= <span class="py-num">90</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"優秀"</span>)<br><span class="py-kw">elif</span> score >= <span class="py-num">80</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"良好"</span>)<br><span class="py-kw">else</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"普通"</span>)',
+  op:['優秀','良好','普通','兩個都顯示'], cr:1,
+  ex:'85 >= 90 → False，跳過。<br>85 >= 80 → True，執行 print("良好")，顯示 <strong>良好</strong>。<br>找到第一個成立的條件後就停止，不再繼續。',
+  cd:'<span class="py-cmt"># score=85 → 良好</span><br><span class="py-cmt"># score=95 → 優秀</span><br><span class="py-cmt"># score=70 → 普通</span>' },
+
+{ id:429, sg:4, tp:'mcq', bg:'📋 單選題',
+  tx:'if/elif/else 裡，如果 if 條件成立了，elif 還會被檢查嗎？',
+  op:['會，每個都會檢查','不會，找到第一個成立的就停止','只有 else 不檢查','看情況'], cr:1,
+  ex:'if/elif/else 是<strong>從上到下找第一個成立的條件</strong>，找到了就執行並跳出，後面的都不再看。<br>就像排隊：第一個符合的就進去，其他人不用再等了。',
+  cd:'<span class="py-kw">if</span> x == <span class="py-num">1</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"一"</span>)<br><span class="py-kw">elif</span> x == <span class="py-num">2</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"二"</span>)  <span class="py-cmt"># if 成立的話，這行不執行</span>' },
+
+{ id:430, sg:4, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓 if 判斷 x 是否大於 10，比較符號填什麼？',
+  tm:'<span class="py-kw">if</span> x <span style="color:#D4882A;font-weight:700">___</span> <span class="py-num">10</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"大於10"</span>)',
+  ph:'>',
+  cr:['>'],
+  ex:'<strong>></strong> 是「大於」符號。<br>if x > 10: 就是「如果 x 大於 10 就執行」。<br>常用的比較符號：> 大於 / < 小於 / >= 大於等於 / <= 小於等於 / == 等於 / != 不等於',
+  cd:'x = <span class="py-num">15</span><br><span class="py-kw">if</span> x > <span class="py-num">10</span>:<br>    <span class="py-kw">print</span>(<span class="py-str">"大於10"</span>)  <span class="py-cmt"># → 大於10</span>' },
+
+/* ── Stage 5 補充題 Q513–Q530 ── */
+{ id:513, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面程式，會顯示什麼？',
+  cb:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">5</span>):<br>    <span class="py-kw">print</span>(i + <span class="py-num">1</span>)',
+  op:['0 1 2 3 4','1 2 3 4 5','1 2 3 4','0 1 2 3 5'], cr:1,
+  ex:'range(5) = 0,1,2,3,4<br>每次 print(i + 1) → 0+1=1, 1+1=2, 2+1=3, 3+1=4, 4+1=5<br>所以顯示 <strong>1 2 3 4 5</strong>（各一行）',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">5</span>):<br>    <span class="py-kw">print</span>(i + <span class="py-num">1</span>)  <span class="py-cmt"># → 1, 2, 3, 4, 5</span>' },
+
+{ id:514, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面程式，total 最後等於多少？',
+  cb:'total = <span class="py-num">0</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">4</span>):<br>    total = total + i',
+  op:['0','4','6','10'], cr:2,
+  ex:'range(4) = 0,1,2,3<br>total 累加每個 i：<br>0 + 0 = 0<br>0 + 1 = 1<br>1 + 2 = 3<br>3 + 3 = <strong>6</strong>',
+  cd:'total = <span class="py-num">0</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">4</span>):<br>    total = total + i<br><span class="py-kw">print</span>(total)  <span class="py-cmt"># → 6</span>' },
+
+{ id:515, sg:5, tp:'fill', bg:'✏️ 填空題',
+  tx:'total += ___ 是把 i 加到 total，空格填什麼？',
+  tm:'total = <span class="py-num">0</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">5</span>):<br>    total += <span style="color:#D4882A;font-weight:700">___</span>',
+  ph:'i',
+  cr:['i'],
+  ex:'<strong>total += i</strong> 是 <strong>total = total + i</strong> 的簡寫。<br>每次迴圈把 i 的值加到 total 裡，是很常見的「累加」寫法！',
+  cd:'total = <span class="py-num">0</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">5</span>):<br>    total += i<br><span class="py-kw">print</span>(total)  <span class="py-cmt"># → 10 (0+1+2+3+4)</span>' },
+
+{ id:516, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面程式，count 最後等於多少？',
+  cb:'count = <span class="py-num">0</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">10</span>):<br>    count += <span class="py-num">1</span>',
+  op:['0','9','10','45'], cr:2,
+  ex:'每次迴圈 count 加 1，迴圈跑 10 次（range(10) = 0~9，共 10 個數）。<br>所以 count 最後等於 <strong>10</strong>。<br>這是計算「迴圈跑了幾次」的常見寫法。',
+  cd:'count = <span class="py-num">0</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">10</span>):<br>    count += <span class="py-num">1</span><br><span class="py-kw">print</span>(count)  <span class="py-cmt"># → 10</span>' },
+
+{ id:517, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'「+=」是什麼意思？',
+  ht:'💡 這是很常用的「更新變數」的簡寫',
+  op:['大於等於','x += 1 等同於 x = x + 1','x += 1 等同於 x = 1','不是 Python 的語法'], cr:1,
+  ex:'<strong>+=</strong> 是「加等於」：把右邊的值加到左邊的變數。<br>x += 1 → x = x + 1<br>x += 5 → x = x + 5<br>簡短又清楚，Python 程式裡超常見！',
+  cd:'x = <span class="py-num">10</span><br>x += <span class="py-num">5</span>   <span class="py-cmt"># 等同於 x = x + 5</span><br><span class="py-kw">print</span>(x)  <span class="py-cmt"># → 15</span>' },
+
+{ id:518, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'for 迴圈的變數名稱一定要叫 "i" 嗎？',
+  op:['是，只能叫 i','不是，可以用任何合法的變數名稱','只能叫 i 或 n','只能用一個字母'], cr:1,
+  ex:'迴圈變數可以叫<strong>任何名字</strong>！<br>習慣上用 i, j, n，但你也可以用 num、count、x 等，只要是合法的變數名稱都行。',
+  cd:'<span class="py-kw">for</span> num <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">3</span>):<br>    <span class="py-kw">print</span>(num)  <span class="py-cmt"># → 0, 1, 2</span><br><span class="py-kw">for</span> 數字 <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">3</span>):<br>    <span class="py-kw">print</span>(數字)  <span class="py-cmt"># 中文也行！</span>' },
+
+{ id:519, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'for i in range(0): print(i) 會顯示什麼？',
+  ht:'💡 range(0) 裡面有幾個數？',
+  op:['0','什麼都不顯示','出錯','顯示一個空行'], cr:1,
+  ex:'range(0) 是一個<strong>空的範圍</strong>，裡面沒有任何數字。<br>迴圈沒有東西可以跑，所以<strong>完全不執行</strong>，什麼都不顯示。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">0</span>):<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># 什麼都不顯示</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">1</span>):<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># → 0（只有一個）</span>' },
+
+{ id:520, sg:5, tp:'fill', bg:'✏️ 填空題',
+  tx:'讓迴圈執行剛好 10 次，range 的括號裡填什麼數字？',
+  tm:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>( <span style="color:#D4882A;font-weight:700">___</span> ):<br>    <span class="py-kw">print</span>(<span class="py-str">"我要練習！"</span>)',
+  ph:'10',
+  cr:['10'],
+  ex:'range(10) = 0,1,2,...,9，共 10 個數，迴圈執行 <strong>10 次</strong>。<br>想執行幾次，range 裡就放幾！',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">10</span>):<br>    <span class="py-kw">print</span>(<span class="py-str">"我要練習！"</span>)  <span class="py-cmt"># 印 10 次</span>' },
+
+{ id:521, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'for i in range(1, 6): print(i) 最後一行顯示什麼？',
+  op:['4','5','6','1'], cr:1,
+  ex:'range(1, 6) = 1, 2, 3, 4, 5（stop=6 不包含）。<br>最後一個數是 <strong>5</strong>，所以最後一行 print(i) 顯示 5。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">1</span>, <span class="py-num">6</span>):<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># → 1, 2, 3, 4, 5</span>' },
+
+{ id:522, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面程式，畫面上「*」出現幾次？',
+  cb:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">3</span>):<br>    <span class="py-kw">print</span>(<span class="py-str">"*"</span>)',
+  op:['1 次','2 次','3 次','0 次'], cr:2,
+  ex:'range(3) 讓迴圈跑 3 次，每次 print("*")，所以 * 出現 <strong>3 次</strong>（各一行）。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">3</span>):<br>    <span class="py-kw">print</span>(<span class="py-str">"*"</span>)<br><span class="py-cmt"># 輸出：</span><br><span class="py-cmt"># *</span><br><span class="py-cmt"># *</span><br><span class="py-cmt"># *</span>' },
+
+{ id:523, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'計算 1+2+3+4+5 的總和，下面程式的 total 最後是多少？',
+  cb:'total = <span class="py-num">0</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">1</span>, <span class="py-num">6</span>):<br>    total += i',
+  op:['10','14','15','6'], cr:2,
+  ex:'range(1,6) = 1,2,3,4,5<br>total = 0+1+2+3+4+5 = <strong>15</strong>',
+  cd:'total = <span class="py-num">0</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">1</span>, <span class="py-num">6</span>):<br>    total += i<br><span class="py-kw">print</span>(total)  <span class="py-cmt"># → 15</span>' },
+
+{ id:524, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'range(2, 7) 包含哪些數字？',
+  op:['2, 3, 4, 5, 6, 7','2, 3, 4, 5, 6','1, 2, 3, 4, 5, 6','3, 4, 5, 6, 7'], cr:1,
+  ex:'range(start, stop) 從 start 開始，到 stop <strong>之前</strong>結束（不包含 stop）。<br>range(2, 7) = 2, 3, 4, 5, 6（不包含 7）',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">2</span>, <span class="py-num">7</span>):<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># → 2, 3, 4, 5, 6</span>' },
+
+{ id:525, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'range(1, 10, 2) 包含哪些數字？',
+  ht:'💡 第三個參數是「步長（每次加幾）」',
+  op:['1, 3, 5, 7, 9','1, 2, 3, 4, 5','2, 4, 6, 8, 10','1, 3, 5, 7, 9, 11'], cr:0,
+  ex:'range(start, stop, step) 第三個參數是步長（每次跳幾格）。<br>range(1, 10, 2) → 從 1 開始，每次加 2，直到 < 10：<br><strong>1, 3, 5, 7, 9</strong>',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">1</span>, <span class="py-num">10</span>, <span class="py-num">2</span>):<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># → 1, 3, 5, 7, 9（奇數）</span>' },
+
+{ id:526, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'range(5, 0, -1) 會產生哪些數字？',
+  ht:'💡 步長是 -1 代表「每次減 1」，也就是倒數！',
+  op:['5, 4, 3, 2, 1, 0','5, 4, 3, 2, 1','0, 1, 2, 3, 4, 5','出錯'], cr:1,
+  ex:'range(5, 0, -1) 從 5 開始，每次減 1，直到 > 0 為止（不包含 0）：<br><strong>5, 4, 3, 2, 1</strong>（倒數！）',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">5</span>, <span class="py-num">0</span>, -<span class="py-num">1</span>):<br>    <span class="py-kw">print</span>(i)  <span class="py-cmt"># → 5, 4, 3, 2, 1</span>' },
+
+{ id:527, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'for i in "abc": print(i) 會顯示什麼？',
+  op:['abc','a b c（各一行）','a, b, c','"abc"'], cr:1,
+  ex:'for 可以遍歷字串的每個字元！<br>i 依序變成 "a"、"b"、"c"，每次 print(i) 輸出一個字母。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-str">"abc"</span>:<br>    <span class="py-kw">print</span>(i)<br><span class="py-cmt"># → a</span><br><span class="py-cmt"># → b</span><br><span class="py-cmt"># → c</span>' },
+
+{ id:528, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面程式，for i in ["蘋果","香蕉","芒果"] 會顯示什麼？',
+  cb:'<span class="py-kw">for</span> i <span class="py-kw">in</span> [<span class="py-str">"蘋果"</span>, <span class="py-str">"香蕉"</span>, <span class="py-str">"芒果"</span>]:<br>    <span class="py-kw">print</span>(<span class="py-str">"我喜歡"</span> + i)',
+  op:['我喜歡蘋果香蕉芒果','我喜歡蘋果（一行）/我喜歡香蕉（一行）/我喜歡芒果（一行）','[蘋果, 香蕉, 芒果]','出錯'], cr:1,
+  ex:'i 依序變成 "蘋果"、"香蕉"、"芒果"，每次都執行 print，共輸出 3 行：<br>我喜歡蘋果<br>我喜歡香蕉<br>我喜歡芒果',
+  cd:'<span class="py-kw">for</span> fruit <span class="py-kw">in</span> [<span class="py-str">"蘋果"</span>, <span class="py-str">"香蕉"</span>]:<br>    <span class="py-kw">print</span>(<span class="py-str">"我喜歡"</span> + fruit)' },
+
+{ id:529, sg:5, tp:'write', bg:'⌨️ 寫一行 Python',
+  tx:'請寫一行，讓迴圈顯示 1 到 5（用 range(1, 6)）',
+  ht:'💡 for i in range(1, 6): 然後 print(i)',
+  ph:'在這裡寫程式碼...',
+  cr:['for i in range(1, 6): print(i)','for i in range(1,6): print(i)'],
+  ex:'<strong>for i in range(1, 6): print(i)</strong><br>這樣寫可以把 for 和 print 放在同一行。<br>range(1, 6) = 1,2,3,4,5，所以 print(i) 輸出 1 到 5。',
+  cd:'<span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">1</span>, <span class="py-num">6</span>): <span class="py-kw">print</span>(i)<br><span class="py-cmt"># → 1, 2, 3, 4, 5</span>' },
+
+{ id:530, sg:5, tp:'mcq', bg:'📋 單選題',
+  tx:'執行下面程式，total 最後等於多少（1 加到 10 的總和）？',
+  cb:'total = <span class="py-num">0</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">1</span>, <span class="py-num">11</span>):<br>    total += i<br><span class="py-kw">print</span>(total)',
+  op:['45','55','100','10'], cr:1,
+  ex:'range(1, 11) = 1 到 10。<br>1+2+3+4+5+6+7+8+9+10 = <strong>55</strong>。<br>這是 for 迴圈「累加」的經典應用！',
+  cd:'total = <span class="py-num">0</span><br><span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-kw">range</span>(<span class="py-num">1</span>, <span class="py-num">11</span>):<br>    total += i<br><span class="py-kw">print</span>(total)  <span class="py-cmt"># → 55</span>' },
+
+]; /* end QB */
+
+/* ════════════════════════════════════════
+   PROGRESS  (in-memory; Step 4 adds localStorage)
+════════════════════════════════════════ */
+const PROG = {
+  streak        : 0,     // consecutive calendar days practiced
+  lastDate      : null,  // 'YYYY-MM-DD' of last completed session
+  stage         : 1,     // current stage (1–5)
+  seenIds       : [],    // all question IDs ever answered
+  wrongBank     : [],    // question IDs answered wrong (for review)
+  selectedCount : 5,     // last chosen question count
+};
+
+/* ════════════════════════════════════════
+   SESSION STATE
+════════════════════════════════════════ */
+const S = {
+  selectedCount : 5,
+  queue         : [],
+  idx           : 0,
+  correctCount  : 0,
+  wrongInSession: [],
+  answered      : false,
+  selectedOpt   : -1,
+  prevStage     : 1,   // stage before this session started
+};
+
+/* ════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════ */
+/* ── localStorage ── */
+const LS_KEY = 'pythonPractice_v1';
+
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function yestStr()  {
+  const d = new Date(); d.setDate(d.getDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+function saveProgress() {
+  localStorage.setItem(LS_KEY, JSON.stringify({
+    streak       : PROG.streak,
+    lastDate     : PROG.lastDate,
+    stage        : PROG.stage,
+    seenIds      : PROG.seenIds,
+    wrongBank    : PROG.wrongBank,
+    selectedCount: PROG.selectedCount,
+  }));
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    PROG.stage         = d.stage         ?? 1;
+    PROG.seenIds       = d.seenIds       ?? [];
+    PROG.wrongBank     = d.wrongBank     ?? [];
+    PROG.selectedCount = d.selectedCount ?? 5;
+    PROG.lastDate      = d.lastDate      ?? null;
+    // Streak: reset if last play was not yesterday or today
+    const today = todayStr(), yest = yestStr();
+    if (d.lastDate === today || d.lastDate === yest) {
+      PROG.streak = d.streak ?? 1;
+    } else {
+      PROG.streak = 0;   // missed days → will become 1 on next completion
+    }
+    // Sync count-select UI
+    S.selectedCount = PROG.selectedCount;
+  } catch (e) { /* ignore corrupt data */ }
+}
+
+function confirmReset() {
+  if (confirm('確定要重設所有進度嗎？（學習記錄、錯題庫、連續天數都會清空）')) {
+    localStorage.removeItem(LS_KEY);
+    Object.assign(PROG, { streak:0, lastDate:null, stage:1, seenIds:[], wrongBank:[], selectedCount:5 });
+    S.selectedCount = 5;
+    // Reset count-card selection UI
+    document.querySelectorAll('.count-card').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.count-card')[1]?.classList.add('selected');
+    document.getElementById('start-btn').textContent = '開始 5 題練習 →';
+    renderWelcome();
+    go('s-welcome');
+  }
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function stageInfo(id) { return STAGES.find(s => s.id === id) || STAGES[0]; }
+
+/* ════════════════════════════════════════
+   SELECTION ENGINE
+════════════════════════════════════════ */
+function buildQueue(count) {
+  // 1. Review questions — up to 20% of count, pulled from wrongBank
+  const reviewSlots = Math.min(Math.floor(count * 0.2), PROG.wrongBank.length);
+  const reviewIds   = shuffle([...PROG.wrongBank]).slice(0, reviewSlots);
+  const reviewQs    = reviewIds
+    .map(id => QB.find(q => q.id === id))
+    .filter(Boolean)
+    .map(q => ({ ...q, isReview: true }));
+
+  // 2. New questions from current (or next) stage to fill remaining slots
+  const queue   = [...reviewQs];
+  let   stage   = PROG.stage;
+
+  while (queue.length < count && stage <= 5) {
+    const unseen = QB.filter(q =>
+      q.sg === stage &&
+      !PROG.seenIds.includes(q.id) &&
+      !reviewIds.includes(q.id)
+    );
+    const needed = count - queue.length;
+    const picked = shuffle(unseen).slice(0, needed);
+    queue.push(...picked);
+
+    if (picked.length < needed) {
+      // Current stage exhausted — advance to next
+      stage++;
+    } else {
+      break;
+    }
+  }
+
+  // Update global stage if it advanced
+  PROG.stage = stage <= 5 ? stage : 5;
+
+  return shuffle(queue);
+}
+
+/* ════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════ */
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 's-welcome') renderWelcome();
+}
+
+/* ════════════════════════════════════════
+   WELCOME SCREEN  (dynamic)
+════════════════════════════════════════ */
+function renderWelcome() {
+  // Streak — show 1 minimum so first-time users see "1"
+  const displayStreak = Math.max(PROG.streak, PROG.lastDate ? PROG.streak : 0);
+  document.getElementById('w-streak').textContent = displayStreak || '—';
+  const msgs = [
+    '準備好開始了嗎？加油！',
+    '第 1 天！太勇敢了，開始囉！',
+    '連續 2 天！習慣正在養成！',
+    '連續 3 天！很了不起！',
+    '連續 4 天！厲害！',
+    '連續 5 天！超棒！',
+    '連續 6 天！快一週了！',
+    '一週連勝！你太強了！',
+  ];
+  const idx = Math.min(displayStreak, msgs.length - 1);
+  document.getElementById('w-streak-msg').textContent = msgs[idx];
+
+  // Stage dots
+  const dotsEl = document.getElementById('w-stages');
+  dotsEl.innerHTML = STAGES.map(st => {
+    const cls = st.id < PROG.stage ? 'done' : st.id === PROG.stage ? 'current' : '';
+    return `<div class="stage-dot ${cls}" title="${st.name}・${st.topic}"></div>`;
+  }).join('');
+
+  // Stage info
+  const si = stageInfo(PROG.stage);
+  document.getElementById('w-stage-name').textContent = `${si.name} — ${si.topic}`;
+  const stageQs   = QB.filter(q => q.sg === PROG.stage);
+  const unseenCnt = stageQs.filter(q => !PROG.seenIds.includes(q.id)).length;
+  document.getElementById('w-stage-left').textContent =
+    unseenCnt > 0 ? `還有 ${unseenCnt} 題未練習` : '本階段全部完成！即將解鎖下一階段';
+
+  // Stats
+  document.getElementById('w-seen').textContent  = `累計練習 ${PROG.seenIds.length} 題`;
+  document.getElementById('w-wrong').textContent = `錯題待重練：${PROG.wrongBank.length}`;
+
+  // Quick-start button shows saved count
+  const cnt = PROG.selectedCount || 5;
+  document.getElementById('w-quick-btn').textContent = `⚡ 快速開始（${cnt} 題）`;
+}
+
+/* ════════════════════════════════════════
+   COUNT SELECTION
+════════════════════════════════════════ */
+function pickCount(n, el) {
+  S.selectedCount       = n;
+  PROG.selectedCount    = n;
+  document.querySelectorAll('.count-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('start-btn').textContent = `開始 ${n} 題練習 →`;
+  saveProgress();
+}
+
+/* ════════════════════════════════════════
+   SESSION START
+════════════════════════════════════════ */
+function startSession() {
+  S.prevStage     = PROG.stage;
+  S.queue         = buildQueue(S.selectedCount);
+  S.idx           = 0;
+  S.correctCount  = 0;
+  S.wrongInSession= [];
+  S.answered      = false;
+  S.selectedOpt   = -1;
+  renderQuestion();
+  go('s-question');
+}
+
+function startDirect() {
+  S.selectedCount = PROG.selectedCount || 5;
+  startSession();
+}
+
+/* ════════════════════════════════════════
+   RENDER QUESTION
+════════════════════════════════════════ */
+function renderQuestion() {
+  window.scrollTo(0, 0);
+  const q     = S.queue[S.idx];
+  const total = S.queue.length;
+  S.answered    = false;
+  S.selectedOpt = -1;
+
+  document.getElementById('q-num').textContent   = `第 ${S.idx + 1} 題，共 ${total} 題`;
+  document.getElementById('q-stage').textContent = stageInfo(q.sg).pill;
+  document.getElementById('q-bar').style.width   = `${(S.idx / total) * 100}%`;
+
+  // Review badge
+  const reviewEl = document.getElementById('q-review');
+  q.isReview ? reviewEl.classList.remove('hidden') : reviewEl.classList.add('hidden');
+
+  document.getElementById('q-badge').textContent = q.bg;
+  document.getElementById('q-text').textContent  = q.tx;
+
+  const hintEl = document.getElementById('q-hint');
+  q.ht ? (hintEl.textContent = q.ht, hintEl.classList.remove('hidden')) : hintEl.classList.add('hidden');
+
+  const cbEl = document.getElementById('q-codebox');
+  q.cb ? (cbEl.innerHTML = q.cb, cbEl.classList.remove('hidden')) : cbEl.classList.add('hidden');
+
+  // Answer area
+  const area = document.getElementById('q-answer');
+  if (q.tp === 'mcq') {
+    area.innerHTML =
+      `<div class="options" id="opts">` +
+      q.op.map((opt, i) =>
+        `<button class="opt" id="opt-${i}" onclick="pickOpt(${i})"><span class="opt-letter">${'ABCD'[i]}</span>${opt}</button>`
+      ).join('') + `</div>`;
+  } else {
+    const tmplRow = (q.tp === 'fill' && q.tm)
+      ? `<div class="code-block" style="margin-bottom:12px">${q.tm}</div>` : '';
+    area.innerHTML = tmplRow +
+      `<input class="fill-input" id="fill-in" type="text" placeholder="${q.ph || ''}"
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+        oninput="onType()" onkeydown="if(event.key==='Enter')handleBtn()" />`;
+  }
+
+  document.getElementById('val-hint').classList.remove('show');
+  document.getElementById('feedback').classList.add('hidden');
+
+  const btn       = document.getElementById('q-btn');
+  btn.textContent = '確認答案';
+  btn.className   = 'btn-main';
+  btn.disabled    = (q.tp === 'mcq');
+}
+
+/* ════════════════════════════════════════
+   INPUT HANDLERS
+════════════════════════════════════════ */
+function pickOpt(i) {
+  if (S.answered) return;
+  S.selectedOpt = i;
+  document.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+  document.getElementById(`opt-${i}`).classList.add('selected');
+  document.getElementById('q-btn').disabled = false;
+  document.getElementById('val-hint').classList.remove('show');
+}
+
+function onType() {
+  const val = document.getElementById('fill-in').value;
+  document.getElementById('q-btn').disabled = val.trim().length === 0;
+}
+
+/* ════════════════════════════════════════
+   ANSWER LOGIC
+════════════════════════════════════════ */
+function handleBtn() { S.answered ? nextQuestion() : submitAnswer(); }
+
+function submitAnswer() {
+  const q = S.queue[S.idx];
+  if (q.tp === 'mcq' && S.selectedOpt === -1) {
+    document.getElementById('val-hint').classList.add('show');
+    return;
+  }
+  S.answered = true;
+  let isCorrect = false;
+
+  if (q.tp === 'mcq') {
+    isCorrect = (S.selectedOpt === q.cr);
+    document.querySelectorAll('.opt').forEach(o => { o.disabled = true; o.classList.remove('selected'); });
+    document.getElementById(`opt-${q.cr}`).classList.add('correct');
+    if (!isCorrect) document.getElementById(`opt-${S.selectedOpt}`).classList.add('wrong');
+  } else {
+    const inputEl = document.getElementById('fill-in');
+    isCorrect = checkText(inputEl.value.trim(), q);
+    inputEl.disabled = true;
+    inputEl.classList.add(isCorrect ? 'correct' : 'wrong');
+  }
+
+  // Update progress
+  if (!PROG.seenIds.includes(q.id)) PROG.seenIds.push(q.id);
+  if (isCorrect) {
+    S.correctCount++;
+    PROG.wrongBank = PROG.wrongBank.filter(id => id !== q.id);
+    spawnParticles();
+  } else {
+    S.wrongInSession.push(q.id);
+    if (!PROG.wrongBank.includes(q.id)) PROG.wrongBank.push(q.id);
+  }
+
+  document.getElementById('q-bar').style.width = `${((S.idx + 1) / S.queue.length) * 100}%`;
+  showFeedback(isCorrect, q);
+
+  const btn    = document.getElementById('q-btn');
+  const isLast = S.idx === S.queue.length - 1;
+  btn.textContent = isLast ? '看結果！🎉' : '下一題 →';
+  btn.className   = `btn-main${isCorrect ? ' green' : ''}`;
+  btn.disabled    = false;
+}
+
+function checkText(val, q) {
+  const norm = v => v.replace(/\s+/g, '').toLowerCase();
+  if (q.cr.some(a => norm(a) === norm(val))) return true;
+  if (q.tp === 'write' && q.tt) {
+    return /^print\s*\(/.test(val) && val.includes(q.tt) && val.trimEnd().endsWith(')');
+  }
+  if (q.tp === 'fill') {
+    const strip = v => v.replace(/['"]/g, '').replace(/\s+/g, '');
+    return q.cr.some(a => strip(a) === strip(val));
+  }
+  return false;
+}
+
+/* ════════════════════════════════════════
+   FEEDBACK
+════════════════════════════════════════ */
+function showFeedback(isCorrect, q) {
+  document.getElementById('fb-icon').textContent  = isCorrect ? '🎉' : '😅';
+  document.getElementById('fb-title').textContent = isCorrect ? '答對了！太棒了！' : '這次答錯了，沒關係！';
+  document.getElementById('fb-title').className   = `fb-title ${isCorrect ? 'ok' : 'err'}`;
+  document.getElementById('fb-sub').textContent   = isCorrect ? '繼續保持這個勢頭！' : '看看解釋，下次就會了 💪';
+
+  const box = document.getElementById('fb-correct-box');
+  if (!isCorrect && q.tp !== 'mcq') {
+    document.getElementById('fb-correct-val').textContent = q.cr[0];
+    box.classList.remove('hidden');
+  } else { box.classList.add('hidden'); }
+
+  document.getElementById('fb-explain').innerHTML = q.ex;
+  const codeEl = document.getElementById('fb-code');
+  q.cd ? (codeEl.innerHTML = q.cd, codeEl.classList.remove('hidden')) : codeEl.classList.add('hidden');
+
+  const area = document.getElementById('feedback');
+  area.classList.remove('hidden');
+  setTimeout(() => area.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+}
+
+/* ════════════════════════════════════════
+   NEXT / COMPLETION
+════════════════════════════════════════ */
+function nextQuestion() {
+  S.idx++;
+  if (S.idx >= S.queue.length) { showCompletion(); return; }
+  const scr = document.getElementById('s-question');
+  scr.style.animation = 'none'; void scr.offsetWidth; scr.style.animation = '';
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showCompletion() {
+  // ── Streak + date tracking ──
+  const today = todayStr();
+  const yest  = yestStr();
+  if (PROG.lastDate !== today) {
+    // New day: update streak
+    if (PROG.lastDate === yest) {
+      PROG.streak++;          // consecutive day
+    } else {
+      PROG.streak = 1;        // first time or missed days
+    }
+    PROG.lastDate = today;
+  }
+  saveProgress();
+
+  const total   = S.queue.length;
+  const correct = S.correctCount;
+  const wrong   = total - correct;
+  const pct     = correct / total;
+
+  animCount('stat-total', 0, total,   400);
+  animCount('stat-ok',    0, correct, 600);
+  animCount('stat-ng',    0, wrong,   800);
+
+  document.getElementById('comp-day').innerHTML =
+    PROG.streak > 1
+      ? `連續練習 <strong>${PROG.streak} 天</strong>！每天都有進步！`
+      : `今天是你的第一天練習！很棒的開始！`;
+
+  const cheer =
+    pct === 1  ? '🌟 全對！你真的太厲害了！\n明天繼續保持！' :
+    pct >= 0.8 ? '🌱「今天的你比昨天更懂 Python 了！」\n明天繼續加油！' :
+    pct >= 0.6 ? '💪 做得不錯！錯的題明天再出現，\n多練幾次就記住了！' :
+                 '😊 今天學了很多新東西！\n重複練習就會記住的！';
+  document.getElementById('cheer-msg').textContent = cheer;
+
+  // Stage unlock banner
+  const unlockEl = document.getElementById('stage-unlock');
+  if (PROG.stage > S.prevStage) {
+    const si = stageInfo(PROG.stage);
+    unlockEl.innerHTML = `<p>🎊 解鎖了${si.name}！<br>下次將開始學「${si.topic}」！</p>`;
+    unlockEl.classList.remove('hidden');
+  } else { unlockEl.classList.add('hidden'); }
+
+  // Summary
+  const stages = [...new Set(S.queue.map(q => q.sg))];
+  const ul = document.getElementById('summary-list');
+  ul.innerHTML = stages.map(sg => {
+    const si = stageInfo(sg); return `<li>✅ 練習了「${si.name}・${si.topic}」</li>`;
+  }).join('');
+  if (S.wrongInSession.length > 0)
+    ul.innerHTML += `<li>⚡ ${S.wrongInSession.length} 題答錯，之後會再出現讓你重練</li>`;
+  if (PROG.wrongBank.length > 0)
+    ul.innerHTML += `<li>📝 錯題庫共 ${PROG.wrongBank.length} 題等待複習</li>`;
+
+  go('s-completion');
+}
+
+function animCount(id, from, to, delay) {
+  setTimeout(() => {
+    const el = document.getElementById(id), dur = 600, t0 = performance.now();
+    (function f(now) {
+      const p = Math.min((now - t0) / dur, 1);
+      el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(f);
+    })(t0);
+  }, delay);
+}
+
+/* ════════════════════════════════════════
+   PARTICLES
+════════════════════════════════════════ */
+function spawnParticles() {
+  const emojis = ['⭐','✨','🌟','💫','🎊','🎉'];
+  const rect   = document.getElementById('q-btn').getBoundingClientRect();
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  for (let i = 0; i < 10; i++) {
+    setTimeout(() => {
+      const p = document.createElement('span');
+      p.className   = 'particle';
+      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      p.style.left  = cx + (Math.random() - .5) * 140 + 'px';
+      p.style.top   = cy + (Math.random() - .5) * 50  + 'px';
+      p.style.animationDuration = (.5 + Math.random() * .45) + 's';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1000);
+    }, i * 55);
+  }
+}
+
+/* ════════════════════════════════════════
+   INIT
+════════════════════════════════════════ */
+loadProgress();
+
+// Restore last-used count selection in UI
+(function syncCountUI() {
+  const n = PROG.selectedCount;
+  S.selectedCount = n;
+  const cards = document.querySelectorAll('.count-card');
+  const counts = [1, 5, 10, 15, 20, 25, 30];
+  cards.forEach((c, i) => {
+    c.classList.toggle('selected', counts[i] === n);
+  });
+  document.getElementById('start-btn').textContent = `開始 ${n} 題練習 →`;
+})();
+
+renderWelcome();
+</script>
+</body>
+</html>
